@@ -565,3 +565,5 @@ module.exports = async (req, res) => {
     res.status(500).json({ error: 'Errore nella creazione del pagamento', detail: /PAYPAL_CLIENT|PayPal token/.test(m) ? m.slice(0, 160) : '' });
   }
 };
+
+module.exports.priceItem = priceItem; // usato da scripts/check-prices.js
