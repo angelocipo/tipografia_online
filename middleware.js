@@ -15,18 +15,22 @@ const APP_PAGE = /^\/(?:$|prodotto\/|categoria\/)/;
 // - schede prodotto e categorie: canonical della pagina stessa, non della home;
 // - link hreflang it / en / x-default, come in sitemap.xml.
 // Prima questi tag li correggeva solo il JavaScript (i18n.js / app.js), dopo il caricamento.
+// Escape per valori dentro attributi HTML: il percorso arriva dall'URL del visitatore.
+const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 export function seoHtml(html, pathname, en) {
   if (/<meta name="robots" content="[^"]*noindex/i.test(html)) return html;
-  const it = SITE + pathname, enUrl = it + '?lang=en', self = en ? enUrl : it;
-  let out = html.replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${self}">`);
-  out = out.replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${self}$2`);
+  const it = escAttr(SITE + pathname), enUrl = escAttr(SITE + pathname + '?lang=en'), self = en ? enUrl : it;
+  // Sostituzioni con funzione: così "$1", "$'" ecc. nel percorso non vengono interpretati da String.replace.
+  let out = html.replace(/<link rel="canonical" href="[^"]*">/, () => `<link rel="canonical" href="${self}">`);
+  out = out.replace(/(<meta property="og:url" content=")[^"]*(")/, (m, a, b) => a + self + b);
   if (en) {
     out = out.replace(/<html lang="it">/, '<html lang="en">')
       .replace(/(<meta property="og:locale" content=")it_IT(")/, '$1en_GB$2');
   }
   if (!/hreflang=/.test(out)) {
     const alt = `<link rel="alternate" hreflang="it" href="${it}">\n<link rel="alternate" hreflang="en" href="${enUrl}">\n<link rel="alternate" hreflang="x-default" href="${it}">\n`;
-    out = out.replace('</head>', alt + '</head>');
+    out = out.replace('</head>', () => alt + '</head>');
   }
   return out;
 }
