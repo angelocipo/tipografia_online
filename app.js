@@ -2142,16 +2142,16 @@ const PRODUCTS = [
   { id:'6201', ean:'', nome:'Calendari da Tavolo A5 con Spirale Wire-O', categoria:'Calendari',
     img:'img/calendari-da-tavolo-hero.webp',
     gallery:['img/calendari-da-tavolo-hero.webp'],
-    intro:'Calendari da tavolo personalizzati formato DIN A5 orizzontale (21×14,8 cm), legatura in alto con spirale Wire-O bianca e appoggio ripiegabile. 13 fogli in carta patinata lucida 130 g stampati a colori (4/0). Appoggio in cartoncino SBS opaco bianco 350 g, spessore ca. 1 mm, non stampato, consegnato non piegato.',
-    features:['Formato DIN A5 orizzontale (21×14,8 cm), legatura in alto','13 fogli (copertina + 12 mesi) in carta patinata lucida 130 g','Stampa 4/0 colori, senza pellicola protettiva','Spirale Wire-O bianca e appoggio ripiegabile in cartoncino SBS 350 g','Da 5 a 750 pezzi','Tempi di realizzazione: Standard 6–9 giorni lavorativi'],
+    intro:'Calendari da tavolo personalizzati formato DIN A5 orizzontale (21×14,8 cm), legatura in alto con spirale Wire-O bianca e appoggio ripiegabile. 13 fogli in carta patinata lucida 130 g stampati a colori (4/0). Appoggio in cartoncino SBS opaco bianco 350 g, spessore ca. 1 mm, non stampato, consegnato non piegato. A partire da 50 pezzi.',
+    features:['Formato DIN A5 orizzontale (21×14,8 cm), legatura in alto','13 fogli (copertina + 12 mesi) in carta patinata lucida 130 g','Stampa 4/0 colori, senza pellicola protettiva','Spirale Wire-O bianca e appoggio ripiegabile in cartoncino SBS 350 g','Da 50 a 750 pezzi','Tempi di realizzazione: Standard 6–9 giorni lavorativi'],
     specs:{'Formato':'A5 orizzontale 21×14,8 cm','Fogli':'13 · patinata lucida 130 g','Stampa':'4/0 colori','Spirale':'Wire-O bianca','Tempi':'Standard 6–9 gg'},
-    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 02/12/2026.
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 02/12/2026. 75 pz: € 213 fissato a mano.
     pricing:{ type:'tiersDelivery', unit:'pz',
       deliveryChoices: ['Standard 6–9 gg lavorativi'],
       readyDays: [[6,9]],
       readyCutoffHours: [12],
       tiersByDelivery: [
-        [{qty:5,price:75.57},{qty:10,price:88.3},{qty:15,price:99.89},{qty:20,price:113.58},{qty:25,price:125.71},{qty:50,price:180.08},{qty:75,price:228.02},{qty:100,price:277.81},{qty:150,price:387.04},{qty:200,price:511.5},{qty:250,price:623.82},{qty:300,price:756.22},{qty:400,price:998.56},{qty:500,price:1196.32},{qty:600,price:1474.13},{qty:700,price:1709.5},{qty:750,price:1722.48}],
+        [{qty:50,price:180.08},{qty:75,price:213},{qty:100,price:277.81},{qty:150,price:387.04},{qty:200,price:511.5},{qty:250,price:623.82},{qty:300,price:756.22},{qty:400,price:998.56},{qty:500,price:1196.32},{qty:600,price:1474.13},{qty:700,price:1709.5},{qty:750,price:1722.48}],
       ],
     } },
 ];
