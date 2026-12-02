@@ -2629,6 +2629,8 @@ async function startStripeCheckout(btn){
     const p = PRODUCTS.find(x => x.id === productId);
     const col = p && ['strategici','decalc','quadri'].includes(p.collection) ? p.collection : 'misura';
     if (human) body.human = human;
+    // Consegna stimata (solo prodotti con "Pronto previsto"): giorni lavorativi e orario limite della consegna scelta.
+    if (p && p.collection === 'strategici' && state.readySpecById && state.readySpecById[productId]) body.ready = state.readySpecById[productId];
     const details = human
       ? Object.entries(human).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => ({ label: k, value: String(v) }))
       : quoteConfigText(p, body.formula, idx).split(' · ').filter(Boolean).map(s => { const i = s.indexOf(': '); return i > 0 ? { label: s.slice(0, i), value: s.slice(i + 2) } : { label: 'Opzione', value: s }; });
@@ -2828,6 +2830,8 @@ function readyInfoHtml(p, deliveryLabel, deliveryIdx, rdOverride, cutoffOverride
   if (rd === undefined) rd = /\b2\s*g/i.test(deliveryLabel || '') ? [2,2] : [4,6];
   if (!rd) return '';
   const cutoff = cutoffOverride ?? p.pricing.readyCutoffHours?.[deliveryIdx] ?? p.pricing.readyCutoffHour ?? 9;
+  // Ricordato per il carrello: il server ricalcola la data al momento dell'ordine e la mette nelle email.
+  (state.readySpecById = state.readySpecById || {})[p.id] = { d: [rd[0], rd[1]], c: cutoff };
   const [a, b] = readyRange(rd[0], rd[1], cutoff);
   return `<div style="margin-top:10px; font-size:13.5px;">Pronto previsto: <strong>${a.getTime() === b.getTime() ? fmtReadyDate(a) : 'tra ' + fmtReadyDate(a) + ' e ' + fmtReadyDate(b)}</strong> <span style="color:oklch(0.5 0.01 90);">· ordinando entro le ${cutoff}:00</span><div style="margin-top:2px; font-size:12px; font-weight:700; color:#b42318;">Data indicativa: può variare per motivi legati al trasporto.</div></div>`;
 }
