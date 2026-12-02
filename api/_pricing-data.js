@@ -173,6 +173,21 @@ const PRICING = {
         ] },
       ] },
     ] },
+  '6202': { nome: 'Calendari da Tavolo Quadrati 14,8×14,8 cm con Spirale Wire-O', ean: '', type: 'tiersDelivery', unit: 'pz',
+    deliveryChoices: ['Standard 6–9 gg lavorativi'],
+    tiersByDelivery: [
+        [{qty:50,price:172.64},{qty:75,price:215.94},{qty:100,price:256.8},{qty:150,price:345.58},{qty:200,price:440.35},{qty:250,price:546.7},{qty:300,price:672.37},{qty:400,price:865.97},{qty:500,price:1032.85},{qty:600,price:1283.36},{qty:700,price:1468.35},{qty:750,price:1522.08},{qty:800,price:1679.25},{qty:900,price:1882.34},{qty:1000,price:2013.87},{qty:1500,price:2975.73}],
+      ] },
+  '6203': { nome: 'Calendari da Tavolo DIN Lungo 21×9,8 cm con Spirale Wire-O', ean: '', type: 'tiersDelivery', unit: 'pz',
+    deliveryChoices: ['Standard 6–9 gg lavorativi'],
+    tiersByDelivery: [
+        [{qty:50,price:168.51},{qty:75,price:210.83},{qty:100,price:253.76},{qty:150,price:346.29},{qty:200,price:442.1},{qty:250,price:540.64},{qty:300,price:673.07},{qty:400,price:866.94},{qty:500,price:1037.25},{qty:600,price:1284.78},{qty:700,price:1470},{qty:750,price:1519.34},{qty:800,price:1681.09},{qty:900,price:1884.45}],
+      ] },
+  '6204': { nome: 'Calendari da Tavolo A6 Verticali 10,5×14,8 cm con Spirale Wire-O', ean: '', type: 'tiersDelivery', unit: 'pz',
+    deliveryChoices: ['Standard 6–9 gg lavorativi'],
+    tiersByDelivery: [
+        [{qty:50,price:160.75},{qty:75,price:197.87},{qty:100,price:235.55},{qty:150,price:311.9},{qty:200,price:397.76},{qty:250,price:481.34},{qty:300,price:566.62},{qty:400,price:745.82},{qty:500,price:921.44},{qty:600,price:1087.02},{qty:700,price:1270.54},{qty:750,price:1388.77},{qty:800,price:1438.02},{qty:900,price:1602.94},{qty:1000,price:1812.45}],
+      ] },
   '6201': { nome: 'Calendari da Tavolo A5 con Spirale Wire-O', ean: '', type: 'tiersDelivery', unit: 'pz',
     deliveryChoices: ['Standard 6–9 gg lavorativi'],
     tiersByDelivery: [
