@@ -31,7 +31,7 @@ function struttura215cm(sel) {
 }
 
 const GARMENT_CAT = 'Stampa su indumento';
-const CATEGORIES = ['Rollup', 'Biglietti da Visita', 'Volantini', 'Pieghevoli', 'Locandine e Manifesti', 'Block Notes', 'Forex', 'Adesivi', 'Adesivi Sagomati', 'Banner', 'Quadri', 'Gadget', 'Eventi', 'Servizi', 'Buste', 'Cartelline'];
+const CATEGORIES = ['Rollup', 'Biglietti da Visita', 'Volantini', 'Pieghevoli', 'Locandine e Manifesti', 'Block Notes', 'Forex', 'Adesivi', 'Adesivi Sagomati', 'Banner', 'Quadri', 'Gadget', 'Eventi', 'Servizi', 'Buste', 'Cartelline', 'Calendari'];
 
 const ANGOLI_ARROTONDATI_TIERS = [{qty:100,price:8},{qty:250,price:10},{qty:500,price:14},{qty:1000,price:19},{qty:2500,price:23},{qty:5000,price:29},{qty:7500,price:38},{qty:10000,price:48}];
 // Plastificazione: sovrapprezzo IVA incl. per quantità (per ogni motivo).
@@ -2139,6 +2139,21 @@ const PRODUCTS = [
         ] },
       ],
     } },
+  { id:'6201', ean:'', nome:'Calendari da Tavolo A5 con Spirale Wire-O', categoria:'Calendari',
+    img:'img/calendari-da-tavolo-hero.webp',
+    gallery:['img/calendari-da-tavolo-hero.webp'],
+    intro:'Calendari da tavolo personalizzati formato DIN A5 orizzontale (21×14,8 cm), legatura in alto con spirale Wire-O bianca e appoggio ripiegabile. 13 fogli in carta patinata lucida 130 g stampati a colori (4/0). Appoggio in cartoncino SBS opaco bianco 350 g, spessore ca. 1 mm, non stampato, consegnato non piegato.',
+    features:['Formato DIN A5 orizzontale (21×14,8 cm), legatura in alto','13 fogli (copertina + 12 mesi) in carta patinata lucida 130 g','Stampa 4/0 colori, senza pellicola protettiva','Spirale Wire-O bianca e appoggio ripiegabile in cartoncino SBS 350 g','Da 5 a 750 pezzi','Tempi di realizzazione: Standard 6–9 giorni lavorativi'],
+    specs:{'Formato':'A5 orizzontale 21×14,8 cm','Fogli':'13 · patinata lucida 130 g','Stampa':'4/0 colori','Spirale':'Wire-O bianca','Tempi':'Standard 6–9 gg'},
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 02/12/2026.
+    pricing:{ type:'tiersDelivery', unit:'pz',
+      deliveryChoices: ['Standard 6–9 gg lavorativi'],
+      readyDays: [[6,9]],
+      readyCutoffHours: [12],
+      tiersByDelivery: [
+        [{qty:5,price:75.57},{qty:10,price:88.3},{qty:15,price:99.89},{qty:20,price:113.58},{qty:25,price:125.71},{qty:50,price:180.08},{qty:75,price:228.02},{qty:100,price:277.81},{qty:150,price:387.04},{qty:200,price:511.5},{qty:250,price:623.82},{qty:300,price:756.22},{qty:400,price:998.56},{qty:500,price:1196.32},{qty:600,price:1474.13},{qty:700,price:1709.5},{qty:750,price:1722.48}],
+      ],
+    } },
 ];
 
 // Two merchandising collections: "Prezzi Strategici" (the current catalog) and "Su Misura" (new configurable products added going forward).
@@ -2845,7 +2860,7 @@ const CATEGORY_PAGES = { '5720': 'Adesivi', '5910': 'Spille', '5920': 'Banner', 
 const CATALOG_NAMES = { '6001': 'Buste tutti i tipi', '5960': 'Block Notes tutti i formati', '5720': 'Adesivo PVC tutte le misure', '5910': 'Spille tutte le misure', '5920': 'Banner PVC 400gr senza occhielli tutte le misure', '5940': 'Banner PVC 500gr con occhielli tutte le misure' };
 // Titolo mostrato in cima alla pagina di categoria (solo visuale; il nome interno resta invariato).
 const CATEGORY_TITLES = { 'Block Notes': 'Block Notes 50 fogli', 'Adesivi': 'Adesivo PVC', 'Banner': 'Banner PVC 400gr senza occhielli', 'Banner 500': 'Banner PVC 500gr con occhielli' };
-const CATEGORY_INTROS = { 'Cartelline': 'Cartelline di presentazione A4 a 2 ante con lembi e intaglio per biglietti da visita, stampa a colori con vernice opaca. Scegli carta, quantità e tempi di consegna.', 'Buste': 'Buste da lettera con e senza finestra e buste a sacco in cartone. Scegli il prodotto per configurare formato, quantità e tempi di consegna.', 'Block Notes': 'Block notes da 50 fogli con incollaggio in alto, carta offset bianca 80 g, stampa 4/0 colori. Scegli il formato per configurare quantità e tempi di consegna.', 'Banner 500': 'Banner in PVC 500 g, stampa 4/0 colori, taglio e occhielli lungo tutto il perimetro. Scegli la misura per configurare quantità e tempi di consegna.', 'Banner': 'Banner in PVC 400 g, stampa 4/0 colori, taglio lungo tutto il perimetro, senza occhielli. Per la versione con occhielli scegli il Banner PVC 500gr con occhielli. Scegli la misura per configurare la quantità.', 'Spille': 'Spille tonde personalizzate, stampa 4/0 colori. Scegli il diametro per configurare quantità e tempi di consegna.' };
+const CATEGORY_INTROS = { 'Calendari': 'Calendari da tavolo personalizzati A5 con spirale Wire-O e appoggio ripiegabile, 13 fogli stampati a colori. Scegli la quantità e carica le tue foto.', 'Cartelline': 'Cartelline di presentazione A4 a 2 ante con lembi e intaglio per biglietti da visita, stampa a colori con vernice opaca. Scegli carta, quantità e tempi di consegna.', 'Buste': 'Buste da lettera con e senza finestra e buste a sacco in cartone. Scegli il prodotto per configurare formato, quantità e tempi di consegna.', 'Block Notes': 'Block notes da 50 fogli con incollaggio in alto, carta offset bianca 80 g, stampa 4/0 colori. Scegli il formato per configurare quantità e tempi di consegna.', 'Banner 500': 'Banner in PVC 500 g, stampa 4/0 colori, taglio e occhielli lungo tutto il perimetro. Scegli la misura per configurare quantità e tempi di consegna.', 'Banner': 'Banner in PVC 400 g, stampa 4/0 colori, taglio lungo tutto il perimetro, senza occhielli. Per la versione con occhielli scegli il Banner PVC 500gr con occhielli. Scegli la misura per configurare la quantità.', 'Spille': 'Spille tonde personalizzate, stampa 4/0 colori. Scegli il diametro per configurare quantità e tempi di consegna.' };
 // URL indicizzabili: /prodotto/<slug> e /categoria/<slug> (vercel.json li riscrive su index.html).
 // I vecchi link con # (slug o id numerico) continuano a funzionare e vengono convertiti.
 function slugify(s){
