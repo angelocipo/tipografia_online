@@ -2154,6 +2154,51 @@ const PRODUCTS = [
         [{qty:50,price:180.08},{qty:75,price:213},{qty:100,price:277.81},{qty:150,price:387.04},{qty:200,price:511.5},{qty:250,price:623.82},{qty:300,price:756.22},{qty:400,price:998.56},{qty:500,price:1196.32},{qty:600,price:1474.13},{qty:700,price:1709.5},{qty:750,price:1722.48}],
       ],
     } },
+  { id:'6202', ean:'', variantOf:'6201', nome:'Calendari da Tavolo Quadrati 14,8×14,8 cm con Spirale Wire-O', categoria:'Calendari',
+    img:'img/calendari-da-tavolo-hero.webp',
+    gallery:['img/calendari-da-tavolo-hero.webp'],
+    intro:'Calendari da tavolo personalizzati formato quadrato 14,8×14,8 cm, legatura in alto con spirale Wire-O bianca e appoggio ripiegabile. 13 fogli in carta patinata lucida 130 g stampati a colori (4/0). Appoggio in cartoncino SBS opaco bianco 350 g, spessore ca. 1 mm, non stampato, consegnato non piegato. A partire da 50 pezzi.',
+    features:['Quadrato 14,8×14,8 cm, legatura in alto','13 fogli (copertina + 12 mesi) in carta patinata lucida 130 g','Stampa 4/0 colori, senza pellicola protettiva','Spirale Wire-O bianca e appoggio ripiegabile in cartoncino SBS 350 g','Da 50 a 1.500 pezzi','Tempi di realizzazione: Standard 6–9 giorni lavorativi'],
+    specs:{'Formato':'Quadrato 14,8×14,8 cm','Fogli':'13 · patinata lucida 130 g','Stampa':'4/0 colori','Spirale':'Wire-O bianca','Tempi':'Standard 6–9 gg'},
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 02/12/2026. Minimo 50 pz.
+    pricing:{ type:'tiersDelivery', unit:'pz',
+      deliveryChoices: ['Standard 6–9 gg lavorativi'],
+      readyDays: [[6,9]],
+      readyCutoffHours: [12],
+      tiersByDelivery: [
+        [{qty:50,price:172.64},{qty:75,price:215.94},{qty:100,price:256.8},{qty:150,price:345.58},{qty:200,price:440.35},{qty:250,price:546.7},{qty:300,price:672.37},{qty:400,price:865.97},{qty:500,price:1032.85},{qty:600,price:1283.36},{qty:700,price:1468.35},{qty:750,price:1522.08},{qty:800,price:1679.25},{qty:900,price:1882.34},{qty:1000,price:2013.87},{qty:1500,price:2975.73}],
+      ],
+    } },
+  { id:'6203', ean:'', variantOf:'6201', nome:'Calendari da Tavolo DIN Lungo 21×9,8 cm con Spirale Wire-O', categoria:'Calendari',
+    img:'img/calendari-da-tavolo-hero.webp',
+    gallery:['img/calendari-da-tavolo-hero.webp'],
+    intro:'Calendari da tavolo personalizzati formato DIN lungo orizzontale 21×9,8 cm, legatura in alto con spirale Wire-O bianca e appoggio ripiegabile. 13 fogli in carta patinata lucida 130 g stampati a colori (4/0). Appoggio in cartoncino SBS opaco bianco 350 g, spessore ca. 1 mm, non stampato, consegnato non piegato. A partire da 50 pezzi.',
+    features:['DIN lungo orizzontale (21×9,8 cm), legatura in alto','13 fogli (copertina + 12 mesi) in carta patinata lucida 130 g','Stampa 4/0 colori, senza pellicola protettiva','Spirale Wire-O bianca e appoggio ripiegabile in cartoncino SBS 350 g','Da 50 a 900 pezzi','Tempi di realizzazione: Standard 6–9 giorni lavorativi'],
+    specs:{'Formato':'DIN lungo 21×9,8 cm','Fogli':'13 · patinata lucida 130 g','Stampa':'4/0 colori','Spirale':'Wire-O bianca','Tempi':'Standard 6–9 gg'},
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 02/12/2026. Minimo 50 pz.
+    pricing:{ type:'tiersDelivery', unit:'pz',
+      deliveryChoices: ['Standard 6–9 gg lavorativi'],
+      readyDays: [[6,9]],
+      readyCutoffHours: [12],
+      tiersByDelivery: [
+        [{qty:50,price:168.51},{qty:75,price:210.83},{qty:100,price:253.76},{qty:150,price:346.29},{qty:200,price:442.1},{qty:250,price:540.64},{qty:300,price:673.07},{qty:400,price:866.94},{qty:500,price:1037.25},{qty:600,price:1284.78},{qty:700,price:1470},{qty:750,price:1519.34},{qty:800,price:1681.09},{qty:900,price:1884.45}],
+      ],
+    } },
+  { id:'6204', ean:'', variantOf:'6201', nome:'Calendari da Tavolo A6 Verticali 10,5×14,8 cm con Spirale Wire-O', categoria:'Calendari',
+    img:'img/calendari-da-tavolo-hero.webp',
+    gallery:['img/calendari-da-tavolo-hero.webp'],
+    intro:'Calendari da tavolo personalizzati formato DIN A6 verticale 10,5×14,8 cm, legatura in alto con spirale Wire-O bianca e appoggio ripiegabile. 13 fogli in carta patinata lucida 130 g stampati a colori (4/0). Appoggio in cartoncino SBS opaco bianco 350 g, spessore ca. 1 mm, non stampato, consegnato non piegato. A partire da 50 pezzi.',
+    features:['DIN A6 verticale (10,5×14,8 cm), legatura in alto','13 fogli (copertina + 12 mesi) in carta patinata lucida 130 g','Stampa 4/0 colori, senza pellicola protettiva','Spirale Wire-O bianca e appoggio ripiegabile in cartoncino SBS 350 g','Da 50 a 1.000 pezzi','Tempi di realizzazione: Standard 6–9 giorni lavorativi'],
+    specs:{'Formato':'A6 verticale 10,5×14,8 cm','Fogli':'13 · patinata lucida 130 g','Stampa':'4/0 colori','Spirale':'Wire-O bianca','Tempi':'Standard 6–9 gg'},
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 02/12/2026. Minimo 50 pz.
+    pricing:{ type:'tiersDelivery', unit:'pz',
+      deliveryChoices: ['Standard 6–9 gg lavorativi'],
+      readyDays: [[6,9]],
+      readyCutoffHours: [12],
+      tiersByDelivery: [
+        [{qty:50,price:160.75},{qty:75,price:197.87},{qty:100,price:235.55},{qty:150,price:311.9},{qty:200,price:397.76},{qty:250,price:481.34},{qty:300,price:566.62},{qty:400,price:745.82},{qty:500,price:921.44},{qty:600,price:1087.02},{qty:700,price:1270.54},{qty:750,price:1388.77},{qty:800,price:1438.02},{qty:900,price:1602.94},{qty:1000,price:1812.45}],
+      ],
+    } },
 ];
 
 // Two merchandising collections: "Prezzi Strategici" (the current catalog) and "Su Misura" (new configurable products added going forward).
@@ -2855,9 +2900,9 @@ const backBtn = document.getElementById('backBtn');
 // Categorie che mostrano anche i prodotti di altre categorie (il prodotto resta nella sua categoria principale).
 const CATEGORY_ALSO = { 'Eventi': ['Rollup'] };
 const inCategory = (p, cat) => p.categoria === cat || (CATEGORY_ALSO[cat] || []).includes(p.categoria);
-const CATEGORY_PAGES = { '5720': 'Adesivi', '5910': 'Spille', '5920': 'Banner', '5940': 'Banner 500', '5960': 'Block Notes', '6001': 'Buste' };
+const CATEGORY_PAGES = { '5720': 'Adesivi', '5910': 'Spille', '5920': 'Banner', '5940': 'Banner 500', '5960': 'Block Notes', '6001': 'Buste', '6201': 'Calendari' };
 // Nome usato solo nella griglia del catalogo (scheda, pagina categoria, email e fattura usano p.nome).
-const CATALOG_NAMES = { '6001': 'Buste tutti i tipi', '5960': 'Block Notes tutti i formati', '5720': 'Adesivo PVC tutte le misure', '5910': 'Spille tutte le misure', '5920': 'Banner PVC 400gr senza occhielli tutte le misure', '5940': 'Banner PVC 500gr con occhielli tutte le misure' };
+const CATALOG_NAMES = { '6201': 'Calendari da Tavolo tutti i formati', '6001': 'Buste tutti i tipi', '5960': 'Block Notes tutti i formati', '5720': 'Adesivo PVC tutte le misure', '5910': 'Spille tutte le misure', '5920': 'Banner PVC 400gr senza occhielli tutte le misure', '5940': 'Banner PVC 500gr con occhielli tutte le misure' };
 // Titolo mostrato in cima alla pagina di categoria (solo visuale; il nome interno resta invariato).
 const CATEGORY_TITLES = { 'Block Notes': 'Block Notes 50 fogli', 'Adesivi': 'Adesivo PVC', 'Banner': 'Banner PVC 400gr senza occhielli', 'Banner 500': 'Banner PVC 500gr con occhielli' };
 const CATEGORY_INTROS = { 'Calendari': 'Calendari da tavolo personalizzati A5 con spirale Wire-O e appoggio ripiegabile, 13 fogli stampati a colori. Scegli la quantità e carica le tue foto.', 'Cartelline': 'Cartelline di presentazione A4 a 2 ante con lembi e intaglio per biglietti da visita, stampa a colori con vernice opaca. Scegli carta, quantità e tempi di consegna.', 'Buste': 'Buste da lettera con e senza finestra e buste a sacco in cartone. Scegli il prodotto per configurare formato, quantità e tempi di consegna.', 'Block Notes': 'Block notes da 50 fogli con incollaggio in alto, carta offset bianca 80 g, stampa 4/0 colori. Scegli il formato per configurare quantità e tempi di consegna.', 'Banner 500': 'Banner in PVC 500 g, stampa 4/0 colori, taglio e occhielli lungo tutto il perimetro. Scegli la misura per configurare quantità e tempi di consegna.', 'Banner': 'Banner in PVC 400 g, stampa 4/0 colori, taglio lungo tutto il perimetro, senza occhielli. Per la versione con occhielli scegli il Banner PVC 500gr con occhielli. Scegli la misura per configurare la quantità.', 'Spille': 'Spille tonde personalizzate, stampa 4/0 colori. Scegli il diametro per configurare quantità e tempi di consegna.' };
