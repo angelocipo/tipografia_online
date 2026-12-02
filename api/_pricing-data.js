@@ -173,6 +173,11 @@ const PRICING = {
         ] },
       ] },
     ] },
+  '6201': { nome: 'Calendari da Tavolo A5 con Spirale Wire-O', ean: '', type: 'tiersDelivery', unit: 'pz',
+    deliveryChoices: ['Standard 6–9 gg lavorativi'],
+    tiersByDelivery: [
+        [{qty:5,price:75.57},{qty:10,price:88.3},{qty:15,price:99.89},{qty:20,price:113.58},{qty:25,price:125.71},{qty:50,price:180.08},{qty:75,price:228.02},{qty:100,price:277.81},{qty:150,price:387.04},{qty:200,price:511.5},{qty:250,price:623.82},{qty:300,price:756.22},{qty:400,price:998.56},{qty:500,price:1196.32},{qty:600,price:1474.13},{qty:700,price:1709.5},{qty:750,price:1722.48}],
+      ] },
   '6101': { nome: 'Cartelle di Presentazione A4 con Lembi', ean: '', type: 'businessCardStrategici', noFinish: true,
     formats: [
       { label: 'A4 verticale (chiusa 21×29,7 cm)', papers: [
