@@ -1691,7 +1691,7 @@ const PRODUCTS = [
       { key:'quantita', label:'Quantità di Rilegature', type:'slider', unitSuffix:'rilegature', choices:['1','200'] },
       { key:'facciate', label:"Facciate A5 interno B/N", type:'slider', unitSuffix:'facciate', step:4, choices:['12','100'] },
     ] } },
-  { id:'5851', ean:'0652026573619', nome:'Volantini e Pieghevoli Personalizzati', categoria:'Volantini',
+  { id:'5851', ean:'0652026573619', nome:'Volantini e Pieghevoli Personalizzati', categoria:'Volantini', alsoIn:['Pieghevoli'],
     img:'img/volantini-pieghevoli-personalizzati.webp',
     gallery:['img/volantini-pieghevoli-personalizzati.webp'],
     intro:'Volantini e pieghevoli su misura: scegli formato libero, materiale, stampa, perforazione e pieghe. Prezzo calcolato sulla superficie reale della carta.',
@@ -2903,7 +2903,8 @@ const backBtn = document.getElementById('backBtn');
 // Categorie che, invece di aprire la scheda prodotto, mostrano prima una pagina di categoria.
 // Categorie che mostrano anche i prodotti di altre categorie (il prodotto resta nella sua categoria principale).
 const CATEGORY_ALSO = { 'Eventi': ['Rollup'] };
-const inCategory = (p, cat) => p.categoria === cat || (CATEGORY_ALSO[cat] || []).includes(p.categoria);
+// p.alsoIn: categorie in cui il prodotto compare anche (es. Volantini e Pieghevoli Personalizzati anche in Pieghevoli).
+const inCategory = (p, cat) => p.categoria === cat || (CATEGORY_ALSO[cat] || []).includes(p.categoria) || (p.alsoIn || []).includes(cat);
 const CATEGORY_PAGES = { '5720': 'Adesivi', '5910': 'Spille', '5920': 'Banner', '5940': 'Banner 500', '5960': 'Block Notes', '6001': 'Buste', '6201': 'Calendari' };
 // Nome usato solo nella griglia del catalogo (scheda, pagina categoria, email e fattura usano p.nome).
 const CATALOG_NAMES = { '6201': 'Calendari da Tavolo tutti i formati', '6001': 'Buste tutti i tipi', '5960': 'Block Notes tutti i formati', '5720': 'Adesivo PVC tutte le misure', '5910': 'Spille tutte le misure', '5920': 'Banner PVC 400gr senza occhielli tutte le misure', '5940': 'Banner PVC 500gr con occhielli tutte le misure' };
