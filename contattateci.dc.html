@@ -233,12 +233,13 @@ class Component extends DCLogic {
     this.setState({ errorMsg: null, submitting: true });
     const subject = product ? `Richiesta preventivo — ${product}` : 'Richiesta informazioni';
     try {
-      const res = await fetch('https://formspree.io/f/mnjezqyr', {
+      const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, phone, product, message, _subject: subject }),
+        body: JSON.stringify({ name, email, phone, product, message, elapsed: Math.round(performance.now()) }),
       });
-      if (!res.ok) throw new Error('Invio non riuscito, riprova.');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Invio non riuscito, riprova.');
       this.setState({ sent: true, submitting: false });
     } catch (ex) {
       this.setState({ errorMsg: ex.message || 'Invio non riuscito, riprova.', submitting: false });
