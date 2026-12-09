@@ -107,7 +107,7 @@ function buyerBlock(c, warnings) {
   };
 }
 
-// inv: { number? (vuoto: lo assegna Aruba), date: 'YYYY-MM-DD', ref, pay: 'Stripe'|'PayPal', payId, totalCents, customer, lines: [{ d, q, c (centesimi IVA incl.), r? }] }
+// inv: { number? (vuoto: lo assegna Aruba), date: 'YYYY-MM-DD', paidDate? ('YYYY-MM-DD', default = date), ref, pay: 'Stripe'|'PayPal', payId, totalCents, customer, lines: [{ d, q, c (centesimi IVA incl.), r? }] }
 function buildFattura(inv) {
   const warnings = [];
   const prog = progressivo();
@@ -155,6 +155,8 @@ function buildFattura(inv) {
   const pagato = inv.pay === 'PayPal'
     ? `pagato online con PayPal${inv.payId ? ' (' + inv.payId + ')' : ''}`
     : 'pagato online con carta (Stripe)';
+  // Pagamento in unica soluzione (TP02), carta (MP08), già incassato: scadenza = data di incasso.
+  const paidDate = /^\d{4}-\d{2}-\d{2}$/.test(String(inv.paidDate || '')) ? inv.paidDate : inv.date;
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <p:FatturaElettronica xmlns:p="http://ivaservizi.agenziaentrate.gov.it/docs/xsd/fatture/v1.2"
@@ -192,7 +194,7 @@ function buildFattura(inv) {
         <Data>${esc(inv.date)}</Data>
         <Numero>${esc(inv.number || ('BOZZA-' + String(inv.ref || '').replace(/[^A-Za-z0-9]/g, '') + '1').slice(0, 20))}</Numero>
         <ImportoTotaleDocumento>${eur(inv.totalCents)}</ImportoTotaleDocumento>
-        <Causale>${esc(`Ordine ${inv.ref} - ${pagato}`.slice(0, 200))}</Causale>
+        <Causale>${esc(`Ordine ${inv.ref} - ${pagato} - incassata il ${paidDate.split('-').reverse().join('/')}`.slice(0, 200))}</Causale>
       </DatiGeneraliDocumento>
     </DatiGenerali>
     <DatiBeniServizi>${dettaglio}${riepiloghi.join('')}
@@ -201,6 +203,7 @@ function buildFattura(inv) {
       <CondizioniPagamento>TP02</CondizioniPagamento>
       <DettaglioPagamento>
         <ModalitaPagamento>MP08</ModalitaPagamento>
+        <DataScadenzaPagamento>${esc(paidDate)}</DataScadenzaPagamento>
         <ImportoPagamento>${eur(inv.totalCents)}</ImportoPagamento>
       </DettaglioPagamento>
     </DatiPagamento>
