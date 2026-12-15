@@ -327,6 +327,38 @@ const PRODUCTS = [
         ] },
       ],
     } },
+  { id:'5399', ean:'', nome:'Pieghevoli A5 a 2 Ante A6', categoria:'Pieghevoli',
+    img:'img/piegh-IMG_1027-kl-copia.webp',
+    gallery:['img/piegh-IMG_1027-kl-copia.webp'],
+    intro:'Pieghevole aperto A5, chiuso A6 (10,5 × 14,8 cm) verticale, piega sul lato lungo: stampa fronte/retro in quadricromia su carta patinata lucida 130, 170, 250 o 300 g.',
+    features:['Formato aperto A5, chiuso DIN A6 (10,5×14,8 cm), verticale','1 piega centrale sul lato lungo','Carta patinata lucida 130 g, 170 g, 250 g o 300 g','Stampa f/r a 4 colori','250 g e 300 g: consegnati cordonati e aperti (non piegati)','Da 10 a 35.000 copie','Tempi di realizzazione: Standard 4–6 gg lavorativi, Express 2 gg o Overnight 1 giorno (130 g fino a 10.000, 170 g fino a 1.000, 250 g fino a 10.000 copie)'],
+    specs:{'Formato':'Aperto A5 · chiuso A6','Carta':'Patinata lucida 130 · 170 · 250 · 300 g','Piega':'1 piega, lato lungo','Tempi':'Standard 4–6 gg · Express 2 gg · Overnight 1 g'},
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 15/12/2026. Overnight non disponibile per 300 g.
+    pricing:{ type:'businessCardStrategici', noFinish:true,
+      formats: [
+        { label: 'Aperto A5 · chiuso A6 (10,5×14,8 cm), verticale', papers: [
+        { label: '130 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [26.88,30.05,35.3,40.56,45.81,50.37,61.47,81.9,126.42,192.06,271.31,335.6,489.7,624.3,774.51,921.1,1063.14] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [76.29,79.52,84.88,90.29,95.65,100.29,111.63,132.5,178.98,246.02,360.86,426.54,617.84,760.11,948.43,1132.69,1311.82] },
+          { label: 'Overnight 1 giorno lavorativo', readyDays: [1,1], cutoffHour: 10, prices: [110.46,113.76,119.23,124.75,130.24,134.96,146.56,172.94,225.49,299.02,418.34,490.48] },
+        ] },
+        { label: '170 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [27.97,31.49,37.41,43.26,48.53,57.44,69.58,94.56,148.24,225.66,317.01,402.72,583.81,765.33,949.86,1126.06,1299.52] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [77.42,80.99,87.04,93.04,98.42,107.54,119.94,145.42,201.26,280.37,407.54,495.1,714.61,938.11,1164.99] },
+          { label: 'Overnight 1 giorno lavorativo', readyDays: [1,1], cutoffHour: 10, prices: [111.6,115.26,121.44,127.57,133.06,142.35,155.02,186.14] },
+        ] },
+        { label: '250 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [27.98,32.22,39.31,45.84,52.8,60.85,78.22,108.19,176.27,297.97,433.38,550.75,810.64,1061.26,1311.9,1554.35,1787.66] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [77.44,81.74,89.01,95.66,102.8,110.99,128.74,159.36,229.89,388.11,560.32,680.21,1013.46,1309.71,1610.9] },
+          { label: 'Overnight 1 giorno lavorativo', readyDays: [1,1], cutoffHour: 12, prices: [111.62,116.05,123.44,130.26,137.52,145.89,164,200.37,277.47,446.14,624.03,751.52] },
+        ] },
+        { label: '300 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [26.53,30.54,37.97,44.75,52.05,75.65,97.26,139.41,241.49,439.89,638.96,836.9,1222.9,1611.92,2011.2,2393.92,2712.74] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [75.94,80.03,87.6,94.58,102.02,126.1,148.19,191.26,296.51,533.36,776.58,1018.56] },
+        ] },
+        ] },
+      ],
+    } },
   { id:'5794', ean:'0652026573282', nome:'Pieghevoli A4 a 3 Ante 10×21 cm', categoria:'Pieghevoli',
     templatePdf:'template/pieghevole-a4-3-ante.pdf',
     img:'img/Tri-fold-brochures-with-Italian-design700.webp',
