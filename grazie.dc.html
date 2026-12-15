@@ -101,9 +101,21 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
   <div style="text-align:center;">
     <div style="width:48px;height:48px;border-radius:50%;background:#0071e3;display:flex;align-items:center;justify-content:center;margin:0 auto;"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5 9.5 18 20 6"></path></svg></div>
     <p class="vc-kick" style="margin-top:22px;">Passo 2 di 2 · Dati di fatturazione</p>
-    <h1 class="vc-h1">Pagamento ricevuto. Ora la tua fattura.</h1>
+    <h1 class="vc-h1">{{ invTitle }}</h1>
     <p class="vc-sub">Riferimento <strong style="color:#1d1d1f;">{{ orderRef }}</strong>. La fattura viene emessa esattamente con questi dati.</p>
   </div>
+  <sc-if value="{{ isBonifico }}" hint-placeholder-val="{{ false }}">
+    <div class="vc-panel" style="margin-top:36px;border:2px solid #0071e3;">
+      <h3 style="margin-top:0;">Paga con bonifico bancario</h3>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:10px 18px;font-size:15px;align-items:baseline;">
+        <span style="color:#636366;">Intestatario</span><strong>{{ bonHolder }}</strong>
+        <span style="color:#636366;">IBAN</span><strong style="font-family:ui-monospace,monospace;letter-spacing:0.03em;word-break:break-all;">{{ bonIban }}</strong>
+        <span style="color:#636366;">Causale</span><strong>Ordine {{ orderRef }}</strong>
+        <span style="color:#636366;">Importo</span><strong>{{ bonAmount }}</strong>
+      </div>
+      <p class="vc-hint" style="font-size:14px;margin-top:16px;">La lavorazione inizia quando riceviamo l'accredito: i tempi di consegna partono da quel giorno. Con il bonifico istantaneo è quasi immediato, con quello ordinario servono 1–2 giorni lavorativi. Ti abbiamo mandato questi dati anche via email.</p>
+    </div>
+  </sc-if>
   <sc-if value="{{ invoiceSent }}" hint-placeholder-val="{{ false }}">
     <div class="vc-panel" style="margin-top:36px;text-align:center;">
       <h3>Dati ricevuti, grazie.</h3>
@@ -177,7 +189,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
       <div style="width:72px;height:72px;border:1px solid var(--color-bg);display:flex;align-items:center;justify-content:center;margin:0 auto var(--space-4);animation:checkpop .5s ease-out both;">
         <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter"><path d="M20 6 9 17l-5-5" style="stroke-dasharray:32;animation:drawline .5s ease-out .35s both;"></path></svg>
       </div>
-      <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:var(--space-2);">Ordine confermato</div>
+      <div style="font-size:11px;letter-spacing:0.14em;text-transform:uppercase;margin-bottom:var(--space-2);">{{ confKicker }}</div>
       <h1 style="font-family:var(--font-heading);font-weight:var(--font-heading-weight);font-size:clamp(30px,4.5vw,44px);line-height:1.05;margin:0;color:var(--color-bg);text-wrap:pretty;">Grazie per il tuo ordine!</h1>
       <sc-if value="{{ hasOrderRef }}" hint-placeholder-val="{{ false }}">
         <div style="display:inline-flex;align-items:center;gap:8px;margin-top:var(--space-4);padding:6px 14px;border:1px solid var(--color-accent-400);font-family:ui-monospace,monospace;font-size:13px;letter-spacing:0.04em;">
@@ -187,7 +199,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
     </div>
 
     <div style="padding:var(--space-8) var(--space-6);">
-      <p style="font-size:16px;max-width:52ch;margin:0 auto var(--space-6);text-align:center;text-wrap:pretty;">Il pagamento è andato a buon fine. A breve riceverai un'email di conferma con il riepilogo dell'ordine. La fattura elettronica segue con i dati che inserisci qui sopra.</p>
+      <p style="font-size:16px;max-width:52ch;margin:0 auto var(--space-6);text-align:center;text-wrap:pretty;">{{ confText }}</p>
       <sc-if value="{{ hasFileMsg }}" hint-placeholder-val="{{ false }}">
         <p style="font-size:13.5px;color:var(--color-neutral-700);max-width:52ch;margin:0 auto var(--space-6);text-align:center;">{{ fileMsg }}</p>
       </sc-if>
@@ -281,7 +293,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { orderRef: '', fileMsg: '', recap: null, sessionId: '', paypal: null,
+  state = { orderRef: '', fileMsg: '', recap: null, sessionId: '', paypal: null, bonifico: null, bonId: '',
     invType: 'privato', inv: { name: '', email: '', company: '', vat: '', cf: '', pec: '', sdi: '', address: '', city: '', cap: '', country: '' },
     invSending: false, invSent: false, invErr: null };
 
@@ -304,7 +316,9 @@ class Component extends DCLogic {
     this.setState({ invSending: true, invErr: null });
     try {
       const body = { customer: { type: this.state.invType, ...this.state.inv } };
-      if (this.state.sessionId) body.session_id = this.state.sessionId; else body.paypal = this.state.paypal;
+      if (this.state.sessionId) body.session_id = this.state.sessionId;
+      else if (this.state.bonifico) body.bonifico = { id: this.state.bonifico.id, ticket: this.state.bonifico.ticket };
+      else body.paypal = this.state.paypal;
       const r = await fetch('/api/invoice-details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Invio non riuscito, riprova.');
@@ -353,15 +367,19 @@ class Component extends DCLogic {
     const params = new URLSearchParams(window.location.search);
     const sessionId = params.get('session_id');
     const token = params.get('token');
+    // Bonifico: id creato dal server (bon_…), coordinate bancarie salvate dal checkout in sessionStorage.
+    const bonId = /^bon_[a-f0-9]{24}$/.test(params.get('bonifico') || '') ? params.get('bonifico') : '';
+    let bonifico = null;
+    if (bonId) { try { const b = JSON.parse(sessionStorage.getItem('tp_bon') || 'null'); if (b && b.id === bonId) bonifico = b; } catch (e) {} }
     // Stesso codice dell'email: per PayPal il token è l'ID dell'ordine incassato.
-    const orderRef = (sessionId || token) ? this.refFromSessionId(sessionId || token) : '';
+    const orderRef = (sessionId || token || bonId) ? this.refFromSessionId(sessionId || token || bonId) : '';
     let recap = null;
     if (orderRef) { try { recap = JSON.parse(localStorage.getItem('tp_last_order') || 'null'); } catch (e) {} }
     let paypal = null, sent = false, email = '';
     if (token && !sessionId) { try { const pp = JSON.parse(sessionStorage.getItem('tp_pp_ticket') || 'null'); if (pp && pp.orderID === token) paypal = pp; } catch (e) {} }
     try { sent = localStorage.getItem('tp_inv_sent_' + orderRef) === '1'; } catch (e) {}
     try { const c = JSON.parse(localStorage.getItem('tp_customer') || 'null'); email = (c && c.email) || (recap && recap.email) || ''; } catch (e) {}
-    this.setState({ orderRef, recap, sessionId: sessionId || '', paypal, invSent: sent, inv: { ...this.state.inv, email } });
+    this.setState({ orderRef, recap, sessionId: sessionId || '', paypal, bonifico, bonId, invSent: sent, inv: { ...this.state.inv, email } });
     // Ordine pagato: il carrello si svuota.
     if (orderRef) { try { localStorage.removeItem('tp_cart'); } catch (e) {} }
     this.sendDesignFiles(orderRef);
@@ -404,7 +422,8 @@ class Component extends DCLogic {
       { label: 'Telefono', value: sn.phone || '—' },
     ] : [];
     const st = this.state, setInv = (k) => (e) => this.setState({ inv: { ...this.state.inv, [k]: e.target.value } });
-    const canInvoice = !!(st.orderRef && (st.sessionId || st.paypal));
+    const canInvoice = !!(st.orderRef && (st.sessionId || st.paypal || st.bonifico));
+    const bon = st.bonifico, isBon = !!st.bonId;
     return {
       showInvoice: canInvoice,
       invoiceSent: canInvoice && st.invSent,
@@ -423,6 +442,15 @@ class Component extends DCLogic {
         window.print();
         setTimeout(() => { document.title = prev; }, 500);
       },
+      isBonifico: !!bon,
+      bonHolder: bon ? [bon.holder, bon.bank].filter(Boolean).join(' — ') : '',
+      bonIban: bon ? String(bon.iban || '').replace(/(.{4})/g, '$1 ').trim() : '',
+      bonAmount: bon ? this.fmt((bon.totalCents || 0) / 100) : '',
+      invTitle: isBon ? 'Ordine ricevuto. Ora la tua fattura.' : 'Pagamento ricevuto. Ora la tua fattura.',
+      confKicker: isBon ? 'Ordine ricevuto' : 'Ordine confermato',
+      confText: isBon
+        ? "Ti abbiamo mandato un'email con il riepilogo dell'ordine, l'IBAN e la causale per il bonifico. La lavorazione inizia quando riceviamo l'accredito."
+        : "Il pagamento è andato a buon fine. A breve riceverai un'email di conferma con il riepilogo dell'ordine. La fattura elettronica segue con i dati che inserisci qui sopra.",
       hasOrderRef: !!this.state.orderRef,
       orderRef: this.state.orderRef,
       hasFileMsg: !!this.state.fileMsg,

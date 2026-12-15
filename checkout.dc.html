@@ -289,6 +289,10 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
             <div class="vc-or"><span></span><em>oppure</em><span></span></div>
             <!-- PayPal limita i pulsanti a 750 px. -->
             <div id="paypal-checkout-slot" style="min-height:45px;"></div>
+            <sc-if value="{{ canBonifico }}" hint-placeholder-val="{{ true }}">
+              <button type="button" class="vc-btn2" disabled="{{ submitting }}" onClick="{{ payBonifico }}" style="margin-top:14px;">{{ bonificoLabel }}</button>
+              <p style="font-size:13px;color:#636366;text-align:center;margin:8px 0 0;">Ti mostriamo IBAN e causale. La lavorazione inizia quando riceviamo l'accredito.</p>
+            </sc-if>
             <a href="{{ preventivoHref }}" target="_blank" rel="noopener" class="vc-btn2" style="margin-top:14px;">Richiedi un preventivo ufficiale</a>
             <p style="font-size:13px;color:#636366;text-align:center;margin:12px 0 0;">Scarica subito il preventivo in PDF. Nessun pagamento.</p>
           </sc-if>
@@ -655,6 +659,34 @@ class Component extends DCLogic {
     }
   }
 
+  // Bonifico bancario: niente incasso online. Il server crea l'ordine, manda le email con IBAN e causale
+  // e risponde con un ticket firmato; la pagina "grazie" mostra le coordinate e raccoglie i dati fattura.
+  async payBonifico() {
+    const err = this.validate();
+    if (err) { this.setState({ errorMsg: err }); return; }
+    try {
+      const i = this.state.inv || {};
+      localStorage.setItem('tp_customer', JSON.stringify({
+        name: (this.state.ship || {}).name || '', email: i.email || '', phone: (this.state.ship || {}).phone || '', company: '',
+      }));
+    } catch (ex) {}
+    this.saveRecap();
+    this.setState({ submitting: true, errorMsg: null });
+    try {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.buildPaymentBody({ provider: 'bonifico' })),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.id) throw new Error(d.error || 'Ordine non riuscito, riprova.');
+      try { sessionStorage.setItem('tp_bon', JSON.stringify({ id: d.id, ticket: d.ticket, iban: d.iban, holder: d.holder, bank: d.bank, totalCents: d.totalCents })); } catch (ex) {}
+      window.location.href = 'grazie.dc.html?bonifico=' + encodeURIComponent(d.id);
+    } catch (ex) {
+      this.setState({ submitting: false, errorMsg: ex.message || 'Ordine non riuscito, riprova.' });
+    }
+  }
+
   renderVals() {
     // Roll-Up 200/240 (5833): solo «Ritiro in sede» o «UPS Italia» (zona 'italia'); ogni altra zona torna su una delle due.
     if (this.pickupOnly() && !['ritiro', 'italia'].includes(this.state.shipZone)) setTimeout(() => this.setState({ shipZone: this.canPickup() ? 'ritiro' : 'italia' }), 0);
@@ -761,6 +793,10 @@ class Component extends DCLogic {
       errorMsg: s.errorMsg,
       submitting: s.submitting,
       submitLabel: s.submitting ? 'Attendere…' : 'Procedi al pagamento',
+      // Struttura per Eventi (215): solo carta o PayPal, le date si bloccano a pagamento ricevuto.
+      canBonifico: n > 0 && !s.items.some(i => String(i.productId) === '215'),
+      bonificoLabel: s.submitting ? 'Attendere…' : 'Paga con bonifico bancario',
+      payBonifico: () => this.payBonifico(),
       handleSubmit: (e) => this.submit(e),
       preventivoHref: 'preventivo.html?cart=1&zona=' + encodeURIComponent(s.shipZone || 'roma_centro') + '&sped=' + shippingFee.toFixed(2),
     };
