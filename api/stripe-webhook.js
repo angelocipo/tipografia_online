@@ -169,7 +169,7 @@ function buildFatturaData(session, lineItemsData) {
   });
   const cd = session.customer_details || {};
   return {
-    k: 'fattura', ref: orderRef(session), pay: md.payment_method === 'PayPal' ? 'PayPal' : 'Stripe',
+    k: 'fattura', ref: orderRef(session), pay: md.payment_method === 'PayPal' ? 'PayPal' : md.payment_method === 'Bonifico' ? 'Bonifico' : 'Stripe',
     payId: md.payment_method === 'PayPal' ? (md.paypal_order || '') : '', totalCents: session.amount_total - depositCents, dep: depositCents,
     pd: new Date((session.created ? session.created * 1000 : Date.now())).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }),
     c: { email: md.inv_email || cd.email || session.customer_email || '', type: isCompany ? 'azienda' : 'privato', name: md.inv_name || cd.name || '', company: md.inv_company || '',
@@ -280,7 +280,7 @@ async function processPaidOrder(session, lineItemsData) {
           xmlAttachments = [{ filename: f.filename, content: Buffer.from(f.xml, 'utf8').toString('base64') }];
           xmlWarnings = f.warnings;
           if (fatturaData.dep) xmlWarnings.unshift(`Caparra € ${(fatturaData.dep / 100).toFixed(2).replace('.', ',')} incassata ma esclusa dalla fattura (da restituire dopo ispezione)`);
-          if (fatturaData.pay !== 'Stripe') xmlWarnings.unshift(`Ordine pagato con ${fatturaData.pay}, non con carta di credito`);
+          if (fatturaData.pay !== 'Stripe') xmlWarnings.unshift(fatturaData.pay === 'Bonifico' ? 'Ordine da pagare con bonifico: emetti la fattura solo dopo l\'accredito e correggi su Aruba la data di incasso' : `Ordine pagato con ${fatturaData.pay}, non con carta di credito`);
         }
       } catch (xmlErr) {
         console.error('Fattura XML generation failed for session', session.id, xmlErr);
@@ -295,7 +295,11 @@ async function processPaidOrder(session, lineItemsData) {
       // notification was skipped entirely and the shop never learned about the order.
       if (buyerEmail) {
         try {
-          await sendEmail({ to: buyerEmail, subject: buyerLang === 'en' ? `Order confirmation #${order.number} — Tipografia Online` : `Conferma ordine #${order.number} — Tipografia Online`, html: buyerHtml, attachments });
+          const isBon = md.payment_method === 'Bonifico';
+          const subj = isBon
+            ? (buyerLang === 'en' ? `Order #${order.number} received — pay by bank transfer — Tipografia Online` : `Ordine #${order.number} ricevuto — paga con bonifico — Tipografia Online`)
+            : (buyerLang === 'en' ? `Order confirmation #${order.number} — Tipografia Online` : `Conferma ordine #${order.number} — Tipografia Online`);
+          await sendEmail({ to: buyerEmail, subject: subj, html: buyerHtml, attachments });
           console.log('Buyer confirmation sent to', buyerEmail);
         } catch (mailErr) {
           console.error('Buyer confirmation FAILED for session', session.id, mailErr);
@@ -304,7 +308,7 @@ async function processPaidOrder(session, lineItemsData) {
       try {
         await sendEmail({
           to: OWNER_EMAIL,
-          subject: `${rush ? rush.toUpperCase() + ' — ' : ''}Nuovo ordine #${order.number} — € ${total.toFixed(2)}`,
+          subject: `${md.payment_method === 'Bonifico' ? 'BONIFICO DA RICEVERE — ' : ''}${rush ? rush.toUpperCase() + ' — ' : ''}Nuovo ordine #${order.number} — € ${total.toFixed(2)}`,
           html: summaryHtml.replace('</body></html>', ztlHtml + ownerBlockHtml(order, buyerEmail, session, fatturaLink, xmlAttachments.length > 0, xmlWarnings) + '</body></html>'),
           attachments: [...attachments, ...xmlAttachments],
         });
@@ -371,22 +375,32 @@ const EMAIL_TEXT = {
     senderNote: 'Nessun nostro riferimento comparirà sul pacco: mittente e documento di trasporto riportano questi dati.',
     files: 'File caricati', ref: 'Riferimento materiale', link: 'Link file', material: 'Materiale da stampare',
     orderRef: (n) => `Riferimento ordine <strong>#${n}</strong> — citalo in ogni comunicazione.`,
+    readyKicker: 'Consegna stimata', readyNote: 'Data indicativa: può variare per motivi legati al trasporto.',
     title: 'Ordine confermato', thanks: (name) => `Grazie per il tuo ordine, ${name}.`,
     detail: 'Dettaglio', qty: 'Q.tà', amount: 'Importo', totalPaid: 'Totale pagato', vat: 'IVA inclusa',
     ddt: (n) => `In allegato trovi il documento di trasporto (DDT-${n}.pdf). `,
     next: "Riceverai a breve la fattura elettronica e le istruzioni per l'invio del materiale da stampare.",
     place: 'Roma EUR',
+    bonTitle: 'Ordine ricevuto', bonTotal: 'Totale da pagare', bonKicker: 'Pagamento con bonifico bancario',
+    bonHolder: 'Intestatario', bonBank: 'Banca', bonCausale: 'Causale', bonAmount: 'Importo',
+    bonNote: "La lavorazione inizia quando riceviamo l'accredito: i tempi di consegna partono da quel giorno. Con il bonifico istantaneo è quasi immediato, con quello ordinario servono 1–2 giorni lavorativi. Indica sempre la causale.",
+    bonOwner: "BONIFICO DA RICEVERE — l'ordine NON è ancora pagato: stampa solo dopo aver verificato l'accredito.",
   },
   en: {
     company: 'Company name', address: 'Address', phone: 'Phone', senderKicker: 'Sender details', senderTitle: 'The parcel ships under your name',
     senderNote: 'None of our details will appear on the parcel: the sender and the delivery note show these details.',
     files: 'Uploaded files', ref: 'Material reference', link: 'File link', material: 'Print material',
     orderRef: (n) => `Order reference <strong>#${n}</strong> — please quote it in every message.`,
+    readyKicker: 'Estimated delivery', readyNote: 'Indicative date: it may vary for shipping-related reasons.',
     title: 'Order confirmed', thanks: (name) => `Thank you for your order, ${name}.`,
     detail: 'Item', qty: 'Qty', amount: 'Amount', totalPaid: 'Total paid', vat: 'VAT included',
     ddt: (n) => `The delivery note (DDT-${n}.pdf) is attached. `,
     next: 'You will shortly receive the electronic invoice and instructions for sending your print material.',
     place: 'Rome EUR',
+    bonTitle: 'Order received', bonTotal: 'Total to pay', bonKicker: 'Payment by bank transfer',
+    bonHolder: 'Account holder', bonBank: 'Bank', bonCausale: 'Payment reference', bonAmount: 'Amount',
+    bonNote: 'We start production once the transfer reaches our account, and delivery times count from that day. An instant transfer arrives almost immediately, a standard one takes 1–2 working days. Always include the payment reference.',
+    bonOwner: 'BONIFICO DA RICEVERE',
   },
 };
 
@@ -463,6 +477,43 @@ function orderEmailHtml(order, total, md, hasDdt, lang, forOwner) {
       </td></tr>`
     : '';
 
+  // Consegna stimata (metadati ready_est / ready_est_en da create-checkout-session).
+  const readyTxt = lang === 'en' ? (md.ready_est_en || md.ready_est) : md.ready_est;
+  const readyBlock = readyTxt
+    ? `<tr><td style="padding:22px 32px 0;">
+        <div style="border:1px solid ${RULE};padding:14px 16px;">
+          <div style="font:600 11px/1 ${BODY_FONT};letter-spacing:.14em;text-transform:uppercase;color:${STEEL};padding-bottom:8px;">${T.readyKicker}</div>
+          <div style="font:600 18px/1.3 ${BODY_FONT};color:${INK};">${readyTxt}</div>
+          <div style="padding-top:6px;font:700 12.5px/1.5 ${BODY_FONT};color:#b42318;">${T.readyNote}${md.payment_method === 'Bonifico' ? (lang === 'en' ? ' Calculated as if paid today: it moves by the days the transfer takes to arrive.' : ' Calcolata come se il pagamento arrivasse oggi: slitta dei giorni che impiega il bonifico.') : ''}</div>
+        </div>
+      </td></tr>`
+    : '';
+
+  // Bonifico: coordinate bancarie per il cliente, avviso rosso per il titolare.
+  const isBon = md.payment_method === 'Bonifico';
+  const ibanFmt = String(md.bon_iban || '').replace(/(.{4})/g, '$1 ').trim();
+  const bonRows = isBon ? [
+    [T.bonHolder, md.bon_holder || ''], ['IBAN', `<strong style="letter-spacing:.04em;">${ibanFmt}</strong>`],
+    ...(md.bon_bank ? [[T.bonBank, md.bon_bank]] : []),
+    [T.bonCausale, `<strong>${lang === 'en' ? 'Order' : 'Ordine'} ${order.number}</strong>`], [T.bonAmount, `<strong>${eur(total)}</strong>`],
+  ] : [];
+  const bonBlock = !isBon ? '' : forOwner
+    ? `<tr><td style="padding:18px 32px 0;"><div style="border:2px solid #d00000;padding:12px 16px;font:700 16px/1.35 ${BODY_FONT};color:#d00000;">${T.bonOwner}</div></td></tr>`
+    : `<tr><td style="padding:22px 32px 0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:2px solid ${STEEL};border-collapse:separate;">
+          <tr><td style="padding:14px 16px 4px;"><div style="font:600 11px/1 ${BODY_FONT};letter-spacing:.16em;text-transform:uppercase;color:${STEEL};">${T.bonKicker}</div></td></tr>
+          <tr><td style="padding:8px 16px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+              ${bonRows.map(([k, v]) => `<tr>
+                <td style="padding:7px 0;border-bottom:1px solid ${RULE};font:600 12px/1.4 ${BODY_FONT};letter-spacing:.06em;text-transform:uppercase;color:${MUTED};width:140px;">${k}</td>
+                <td style="padding:7px 0;border-bottom:1px solid ${RULE};font:400 15px/1.4 ${BODY_FONT};color:${INK};">${v}</td>
+              </tr>`).join('')}
+            </table>
+            <div style="padding-top:10px;font:400 13px/1.6 ${BODY_FONT};color:${MUTED};">${T.bonNote}</div>
+          </td></tr>
+        </table>
+      </td></tr>`;
+
   return `<!DOCTYPE html>
 <html lang="${lang === 'en' ? 'en' : 'it'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:${BG};">
@@ -472,7 +523,7 @@ function orderEmailHtml(order, total, md, hasDdt, lang, forOwner) {
 
       <tr><td style="background:${STEEL_DARK};padding:26px 32px;">
         <div style="font:600 11px/1 ${BODY_FONT};letter-spacing:.18em;text-transform:uppercase;color:${STEEL};">Tipografia Online</div>
-        <div style="font:600 34px/1.05 ${HEAD_FONT};letter-spacing:.01em;color:#ffffff;padding-top:8px;">${T.title}</div>
+        <div style="font:600 34px/1.05 ${HEAD_FONT};letter-spacing:.01em;color:#ffffff;padding-top:8px;">${isBon ? T.bonTitle : T.title}</div>
       </td></tr>
 
       <tr><td style="padding:0 32px;">
@@ -488,6 +539,7 @@ function orderEmailHtml(order, total, md, hasDdt, lang, forOwner) {
         </tr></table>
       </td></tr>
       ${rushBanner}
+      ${bonBlock}
 
       <tr><td style="padding:26px 32px 0;">
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
@@ -498,13 +550,14 @@ function orderEmailHtml(order, total, md, hasDdt, lang, forOwner) {
           </tr>
           ${rows}
           <tr>
-            <td colspan="2" style="padding:18px 0 0;font:600 13px/1 ${BODY_FONT};letter-spacing:.1em;text-transform:uppercase;color:${MUTED};">${T.totalPaid}</td>
+            <td colspan="2" style="padding:18px 0 0;font:600 13px/1 ${BODY_FONT};letter-spacing:.1em;text-transform:uppercase;color:${MUTED};">${isBon ? T.bonTotal : T.totalPaid}</td>
             <td style="padding:18px 0 0;font:600 30px/1 ${HEAD_FONT};color:${INK};text-align:right;white-space:nowrap;">${eur(total)}</td>
           </tr>
           <tr><td colspan="3" style="padding-top:4px;font:400 12px/1.4 ${BODY_FONT};color:${MUTED};text-align:right;">${T.vat}</td></tr>
         </table>
       </td></tr>
 
+      ${readyBlock}
       ${senderBlock}
       ${designBlock}
       <tr><td style="padding:28px 32px 0;">
@@ -564,7 +617,7 @@ function ownerBlockHtml(order, buyerEmail, session, fatturaLink, hasXml, xmlWarn
       : 'Come fatturazione' + (md.shipping_zone === 'ue' && md.ship_country ? ' — ' + md.ship_country : '')],
     ['Cellulare consegna', md.ship_phone || '—'],
     ['Lingua cliente', md.lang === 'en' ? 'Inglese' : 'Italiano'],
-    ['Pagamento', md.payment_method === 'PayPal' ? `PayPal (ordine ${md.paypal_order || '—'})` : 'Carta (Stripe)'],
+    ['Pagamento', md.payment_method === 'PayPal' ? `PayPal (ordine ${md.paypal_order || '—'})` : md.payment_method === 'Bonifico' ? 'BONIFICO — da verificare sul conto prima di stampare' : 'Carta (Stripe)'],
   ];
   if (hasXml) {
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -610,6 +663,7 @@ function ownerBlockHtml(order, buyerEmail, session, fatturaLink, hasXml, xmlWarn
 // handler above, otherwise `module.exports = handler` discards it.
 module.exports.config = { api: { bodyParser: false } };
 module.exports.processPaidOrder = processPaidOrder;
+module.exports.orderRef = orderRef;
 module.exports.buildFatturaData = buildFatturaData;
 module.exports.sendEmail = sendEmail;
 module.exports.OWNER_EMAIL = OWNER_EMAIL;

@@ -152,9 +152,13 @@ function buildFattura(inv) {
       </DettaglioLinee>`).join('');
 
   const buyer = buyerBlock(inv.customer, warnings);
+  const bonifico = inv.pay === 'Bonifico';
   const pagato = inv.pay === 'PayPal'
     ? `pagato online con PayPal${inv.payId ? ' (' + inv.payId + ')' : ''}`
-    : 'pagato online con carta (Stripe)';
+    : bonifico ? 'pagato con bonifico bancario' : 'pagato online con carta (Stripe)';
+  // Bonifico: MP05 e IBAN del titolare (variabile d'ambiente BONIFICO_IBAN); la data di incasso va verificata.
+  const ibanPag = bonifico ? String(process.env.BONIFICO_IBAN || '').replace(/\s+/g, '').toUpperCase() : '';
+  if (bonifico) warnings.push("Bonifico: data di incasso = data dell'ordine, correggila se l'accredito è arrivato in un altro giorno");
   // Pagamento in unica soluzione (TP02), carta (MP08), già incassato: scadenza = data di incasso.
   const paidDate = /^\d{4}-\d{2}-\d{2}$/.test(String(inv.paidDate || '')) ? inv.paidDate : inv.date;
 
@@ -194,7 +198,7 @@ function buildFattura(inv) {
         <Data>${esc(inv.date)}</Data>
         <Numero>${esc(inv.number || ('BOZZA-' + String(inv.ref || '').replace(/[^A-Za-z0-9]/g, '') + '1').slice(0, 20))}</Numero>
         <ImportoTotaleDocumento>${eur(inv.totalCents)}</ImportoTotaleDocumento>
-        <Causale>${esc(`Ordine ${inv.ref} - ${pagato} - incassata il ${paidDate.split('-').reverse().join('/')}`.slice(0, 200))}</Causale>
+        <Causale>${esc(`Ordine ${inv.ref} - ${pagato}${bonifico ? '' : ' - incassata il ' + paidDate.split('-').reverse().join('/')}`.slice(0, 200))}</Causale>
       </DatiGeneraliDocumento>
     </DatiGenerali>
     <DatiBeniServizi>${dettaglio}${riepiloghi.join('')}
@@ -202,9 +206,10 @@ function buildFattura(inv) {
     <DatiPagamento>
       <CondizioniPagamento>TP02</CondizioniPagamento>
       <DettaglioPagamento>
-        <ModalitaPagamento>MP08</ModalitaPagamento>
+        <ModalitaPagamento>${bonifico ? 'MP05' : 'MP08'}</ModalitaPagamento>
         <DataScadenzaPagamento>${esc(paidDate)}</DataScadenzaPagamento>
-        <ImportoPagamento>${eur(inv.totalCents)}</ImportoPagamento>
+        <ImportoPagamento>${eur(inv.totalCents)}</ImportoPagamento>${/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(ibanPag) ? `
+        <IBAN>${esc(ibanPag)}</IBAN>` : ''}
       </DettaglioPagamento>
     </DatiPagamento>
   </FatturaElettronicaBody>

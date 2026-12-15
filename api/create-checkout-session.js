@@ -340,6 +340,46 @@ function priceItem(product, it) {
   return { unitAmountCents, description, ...(evRange ? { evRange } : {}) };
 }
 
+// Consegna stimata — stessa regola di readyRange() in app.js: giorni lavorativi (no sabato, domenica e
+// festivi italiani), ora di Roma; dopo l'orario limite si parte dal giorno lavorativo successivo.
+function easterSunday(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, dd = Math.floor(b / 4), e = b % 4,
+    f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), hh = (19 * a + b - dd - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - hh - k) % 7, m = Math.floor((a + 11 * hh + 22 * l) / 451), month = Math.floor((hh + l - 7 * m + 114) / 31), day = ((hh + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(y, month - 1, day));
+}
+function isBusinessDayUtc(d) {
+  const wd = d.getUTCDay();
+  if (wd === 0 || wd === 6) return false;
+  const md = (d.getUTCMonth() + 1) + '-' + d.getUTCDate();
+  if (['1-1', '1-6', '4-25', '5-1', '6-2', '8-15', '10-3', '11-1', '12-8', '12-25', '12-26'].includes(md)) return false;
+  const es = easterSunday(d.getUTCFullYear());
+  return ![-2, 1, 39, 50].some((off) => { const x = new Date(es); x.setUTCDate(x.getUTCDate() + off); return x.getUTCMonth() === d.getUTCMonth() && x.getUTCDate() === d.getUTCDate(); });
+}
+function readyRangeServer(minDays, maxDays, cutoffHour) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  const d = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day));
+  if (!isBusinessDayUtc(d) || +parts.hour >= cutoffHour) { do { d.setUTCDate(d.getUTCDate() + 1); } while (!isBusinessDayUtc(d)); }
+  const add = (n) => { const x = new Date(d); let c = 0; while (c < n) { x.setUTCDate(x.getUTCDate() + 1); if (isBusinessDayUtc(x)) c++; } return x; };
+  return [add(minDays), add(maxDays)];
+}
+// body.ready = { d: [min, max], c: ora limite } dal browser; valori fuori scala vengono ignorati.
+function readyEstimate(items) {
+  let best = null;
+  for (const it of items) {
+    const r = it && it.ready;
+    if (!r || !Array.isArray(r.d)) continue;
+    const a = Math.round(Number(r.d[0])), b = Math.round(Number(r.d[1])), c = Math.round(Number(r.c));
+    if (!(a >= 0 && a <= 60 && b >= a && b <= 60 && c >= 0 && c <= 24)) continue;
+    const [x, y] = readyRangeServer(a, b, c);
+    best = best ? [x > best[0] ? x : best[0], y > best[1] ? y : best[1]] : [x, y];
+  }
+  if (!best) return null;
+  const fmt = (d, loc) => d.toLocaleDateString(loc, { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' });
+  const txt = (loc, between, and) => best[0].getTime() === best[1].getTime() ? fmt(best[0], loc) : `${between} ${fmt(best[0], loc)} ${and} ${fmt(best[1], loc)}`;
+  return { it: txt('it-IT', 'tra', 'e'), en: txt('en-GB', 'between', 'and') };
+}
+
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
@@ -456,6 +496,9 @@ module.exports = async (req, res) => {
     metadata.product_id = productIds.join(',').slice(0, 490);
     metadata.product_ean = productEan.slice(0, 490);
     metadata.items_count = String(priced.length);
+    // Consegna stimata per le email (cliente e titolare): la data più lontana tra gli articoli del carrello.
+    const est = readyEstimate(rawItems);
+    if (est) { metadata.ready_est = est.it; metadata.ready_est_en = est.en; }
     metadata.lang = req.body && req.body.lang === 'en' ? 'en' : 'it';
     const c = customer || {};
     metadata.inv_type = c.invType || 'privato';
@@ -548,6 +591,38 @@ module.exports = async (req, res) => {
       return;
     }
 
+    // Bonifico bancario (manuale): niente incasso online. L'ordine parte subito (email a cliente e titolare
+    // con IBAN e causale), la lavorazione inizia quando il titolare vede l'accredito.
+    // IBAN e intestatario arrivano dalle variabili d'ambiente su Vercel, non dal codice.
+    if (req.body && req.body.provider === 'bonifico') {
+      const iban = String(process.env.BONIFICO_IBAN || '').replace(/\s+/g, '').toUpperCase();
+      if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) {
+        console.error('Bonifico: BONIFICO_IBAN mancante o non valido');
+        res.status(503).json({ error: 'Il pagamento con bonifico non è disponibile in questo momento: paga con carta o PayPal, oppure scrivici a info@tipografia.online.' });
+        return;
+      }
+      if (priced.some(p => p.productId === '215')) {
+        res.status(400).json({ error: 'La Struttura per Eventi si paga con carta o PayPal: le date si bloccano solo a pagamento ricevuto.' });
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(c.email || '').trim())) {
+        res.status(400).json({ error: 'Inserisci un indirizzo email valido.' });
+        return;
+      }
+      const totalCents = unitAmountCents + Math.round(shipFee * 100);
+      const id = 'bon_' + require('crypto').randomBytes(12).toString('hex');
+      const bon = { iban, holder: String(process.env.BONIFICO_INTESTATARIO || 'Printing Italy di Angelo Cipolla').slice(0, 80), bank: String(process.env.BONIFICO_BANCA || '').slice(0, 80) };
+      Object.assign(metadata, { payment_method: 'Bonifico', bon_iban: bon.iban, bon_holder: bon.holder, bon_bank: bon.bank });
+      const lines = lineItems.map((li) => ({ description: li.price_data.product_data.name, quantity: 1, amount_total: li.price_data.unit_amount }));
+      const created = Math.floor(Date.now() / 1000);
+      const { processPaidOrder, orderRef } = require('./stripe-webhook');
+      // Si attende l'invio delle email prima di rispondere: dopo la risposta Vercel può fermare la funzione.
+      await processPaidOrder({ id, created, metadata, amount_total: totalCents, customer_email: c.email }, lines);
+      const ticket = signTicket({ orderId: id, bonifico: true, created, totalCents, metadata, lines });
+      res.status(200).json({ id, ref: orderRef({ id }), ticket, iban: bon.iban, holder: bon.holder, bank: bon.bank, totalCents });
+      return;
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       payment_method_types: ['card'],
@@ -565,5 +640,3 @@ module.exports = async (req, res) => {
     res.status(500).json({ error: 'Errore nella creazione del pagamento', detail: /PAYPAL_CLIENT|PayPal token/.test(m) ? m.slice(0, 160) : '' });
   }
 };
-
-module.exports.priceItem = priceItem; // usato da scripts/check-prices.js

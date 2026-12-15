@@ -1,6 +1,6 @@
 // Vercel serverless function — POST /api/invoice-details
 // Passo 2 del checkout: dopo il pagamento il cliente inserisce i dati di fatturazione nella pagina "grazie".
-// Body: { session_id } (Stripe) oppure { paypal: { orderID, ticket } }, più { customer: { type, name, email, … } }.
+// Body: { session_id } (Stripe) oppure { paypal: { orderID, ticket } } oppure { bonifico: { id, ticket } }, più { customer: { type, name, email, … } }.
 // Verifica che l'ordine sia pagato, poi manda al titolare l'email «Dati fattura ordine #REF» con l'XML FatturaPA
 // (senza numero, lo assegna Aruba) e il link per correggerlo. Nessun dato viene salvato sul server.
 const Stripe = require('stripe');
@@ -56,6 +56,13 @@ module.exports = async (req, res) => {
       if (!g.ok || o.status !== 'COMPLETED') { res.status(404).json({ error: 'Ordine non pagato' }); return; }
       lines = t.lines || [];
       session = { id: orderID, created: Math.floor(Date.now() / 1000), amount_total: t.totalCents, metadata: { ...(t.metadata || {}), payment_method: 'PayPal', paypal_order: orderID } };
+    } else if (b.bonifico && b.bonifico.id) {
+      // Bonifico: ordine non ancora incassato, ma creato e firmato dal server (create-checkout-session.js).
+      const id = String(b.bonifico.id);
+      const t = readTicket(b.bonifico.ticket);
+      if (!/^bon_[a-f0-9]{24}$/.test(id) || !t || !t.bonifico || t.orderId !== id) { res.status(400).json({ error: 'Ordine non valido' }); return; }
+      lines = t.lines || [];
+      session = { id, created: t.created, amount_total: t.totalCents, metadata: { ...(t.metadata || {}), payment_method: 'Bonifico' } };
     } else {
       res.status(400).json({ error: 'Ordine non trovato' }); return;
     }
@@ -74,11 +81,11 @@ module.exports = async (req, res) => {
       attachments = [{ filename: f.filename, content: Buffer.from(f.xml, 'utf8').toString('base64') }];
       warnings = f.warnings || [];
       if (fd.dep) warnings.unshift(`Caparra € ${(fd.dep / 100).toFixed(2).replace('.', ',')} incassata ma esclusa dalla fattura (da restituire dopo ispezione)`);
-      if (fd.pay !== 'Stripe') warnings.unshift(`Ordine pagato con ${fd.pay}, non con carta di credito`);
+      if (fd.pay !== 'Stripe') warnings.unshift(fd.pay === 'Bonifico' ? 'Ordine da pagare con bonifico: emetti la fattura solo dopo l\'accredito e correggi su Aruba la data di incasso' : `Ordine pagato con ${fd.pay}, non con carta di credito`);
     } catch (e) { console.error('invoice-details: XML non generato', fd.ref, e); }
 
     const rows = [
-      ['Ordine', '#' + fd.ref + ' · € ' + (session.amount_total / 100).toFixed(2).replace('.', ',') + ' · ' + (fd.pay === 'PayPal' ? 'PayPal' : 'Carta (Stripe)')],
+      ['Ordine', '#' + fd.ref + ' · € ' + (session.amount_total / 100).toFixed(2).replace('.', ',') + ' · ' + (fd.pay === 'PayPal' ? 'PayPal' : fd.pay === 'Bonifico' ? 'Bonifico (da verificare)' : 'Carta (Stripe)')],
       ['Tipo', type === 'azienda' ? 'Azienda' : type === 'estero' ? 'Estero' : 'Privato'],
       ['Nome', c.name], ['Email', c.email], ['Ragione sociale', c.company], ['P. IVA', c.vat], ['Codice fiscale', c.cf],
       ['SDI', c.sdi], ['PEC', c.pec], ['Indirizzo', [c.address, c.cap, c.city, c.country].filter(Boolean).join(', ')],
