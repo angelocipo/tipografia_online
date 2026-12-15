@@ -3196,15 +3196,15 @@ function renderGrid(){
   // Categoria filtrata: le sezioni con pochi prodotti si affiancano sulla stessa riga.
   const compact = state.category !== 'Tutti' && state.category !== GARMENT_CAT;
   const sectionHtml = (title, subtitle, items) => !items.length ? '' : `
-      <section style="${compact ? `flex:${items.length > 2 ? items.length : (window.matchMedia('(max-width:760px)').matches ? 1 : 0)} 1 ${items.length > 2 ? 332 : items.length*280 + 52}px; min-width:0; box-sizing:border-box;` : ''} background:${title === 'Prezzi Strategici' ? 'oklch(0.42 0.12 155 / 0.10)' : (title === 'Decalcomanie' ? 'oklch(0.52 0.11 320 / 0.12)' : (title === 'Quadri su Tela' ? 'oklch(0.55 0.09 30 / 0.12)' : 'oklch(0.55 0.09 245 / 0.13)'))}; border:1px solid ${title === 'Prezzi Strategici' ? 'oklch(0.42 0.12 155 / 0.22)' : (title === 'Decalcomanie' ? 'oklch(0.52 0.11 320 / 0.26)' : (title === 'Quadri su Tela' ? 'oklch(0.55 0.09 30 / 0.26)' : 'oklch(0.55 0.09 245 / 0.28)'))}; border-radius:18px; padding:28px 26px 32px; margin-top:${(compact || title === 'Prezzi Strategici') ? '0' : '40px'};">
+      <section style="${compact ? `flex:${items.length > 2 ? items.length : (window.matchMedia('(max-width:760px)').matches ? 1 : 0)} 1 ${items.length > 2 ? 332 : items.length*280 + 52}px; min-width:0; box-sizing:border-box;` : ''} background:${title === 'Prezzi Strategici Offset' ? 'oklch(0.42 0.12 155 / 0.10)' : (title === 'Decalcomanie' ? 'oklch(0.52 0.11 320 / 0.12)' : (title === 'Quadri su Tela' ? 'oklch(0.55 0.09 30 / 0.12)' : 'oklch(0.55 0.09 245 / 0.13)'))}; border:1px solid ${title === 'Prezzi Strategici Offset' ? 'oklch(0.42 0.12 155 / 0.22)' : (title === 'Decalcomanie' ? 'oklch(0.52 0.11 320 / 0.26)' : (title === 'Quadri su Tela' ? 'oklch(0.55 0.09 30 / 0.26)' : 'oklch(0.55 0.09 245 / 0.28)'))}; border-radius:18px; padding:28px 26px 32px; margin-top:${(compact || title === 'Prezzi Strategici Offset') ? '0' : '40px'};">
       <div style="margin:0 0 20px;">
         <h2 style="font-size:44px; font-weight:700; letter-spacing:-0.01em; margin:0 0 4px; display:flex; align-items:baseline; gap:10px;">
           ${esc(title)}
           <span style="height:1px; flex:1; background:oklch(0.9 0.005 90);"></span>
         </h2>
-        ${(!compact && title === 'Prezzi Strategici') ? '<p style="font-size:16px; font-weight:650; color:oklch(0.42 0.12 155); margin:0 0 6px;">Prezzi strategici. Qualità professionale. Risultati concreti.</p>' : ''}
+        ${(!compact && title === 'Prezzi Strategici Offset') ? '<p style="font-size:16px; font-weight:650; color:oklch(0.42 0.12 155); margin:0 0 6px;">Prezzi strategici. Qualità professionale. Risultati concreti.</p>' : ''}
         ${compact ? '' : `<p style="font-size:13.5px; color:oklch(0.5 0.01 90); margin:0;">${esc(subtitle)}</p>`}
-        ${(!compact && title === 'Prezzi Strategici') ? '<p style="font-size:15px; font-weight:650; color:oklch(0.42 0.12 155); margin:10px 0 0; line-height:1.6;">I prezzi scontati di questa sezione sono validi solo per gli acquisti online: per approfittarne, ordina direttamente dal sito.</p>' : ''}
+        ${(!compact && title === 'Prezzi Strategici Offset') ? '<p style="font-size:15px; font-weight:650; color:oklch(0.42 0.12 155); margin:10px 0 0; line-height:1.6;">I prezzi scontati di questa sezione sono validi solo per gli acquisti online: per approfittarne, ordina direttamente dal sito.</p>' : ''}
       </div>
       <div class="p-cards">
         ${items.map(cardHtml).join('')}
@@ -3224,7 +3224,7 @@ function renderGrid(){
         ${chips.map(c => `<button class="chip ${(c===state.category && !state.onlyStrategici)?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
       </div>
       ${compact ? '<div style="display:flex; flex-wrap:wrap; gap:24px; align-items:stretch;">' : ''}
-      ${sectionHtml('Prezzi Strategici', 'Il nostro listino a prezzo fisso: formati e quantità pronti, senza sorprese.', strategici)}
+      ${sectionHtml('Prezzi Strategici Offset', 'Il nostro listino a prezzo fisso: formati e quantità pronti, senza sorprese.', strategici)}
       ${(state.onlyStrategici || (state.category !== 'Tutti' && state.category !== GARMENT_CAT)) ? '' : `<section style="background:oklch(0.62 0.11 60 / 0.13); border:1px solid oklch(0.62 0.11 60 / 0.28); border-radius:18px; padding:28px 26px 32px; margin-top:40px;">
         <div style="margin:0 0 20px;">
           <h2 style="font-size:44px; font-weight:700; letter-spacing:-0.01em; margin:0 0 4px; display:flex; align-items:baseline; gap:10px;">
@@ -3283,7 +3283,7 @@ function renderGrid(){
             </a>`).join('')}
         </div>
       </section>`}
-      ${state.onlyStrategici ? '' : sectionHtml('Su Misura', 'Prodotti configurabili: scegli formato, finitura e tempi di consegna per il tuo progetto.', suMisura)}
+      ${state.onlyStrategici ? '' : sectionHtml('In Digitale', 'Prodotti configurabili: scegli formato, finitura e tempi di consegna per il tuo progetto.', suMisura)}
       ${state.onlyStrategici ? '' : sectionHtml('Quadri su Tela', 'Stampa su tela con telaio in legno: riproduzioni d\'autore e quadri dalle tue foto.', quadri)}
       ${state.onlyStrategici ? '' : sectionHtml('Decalcomanie', 'Adesivi e decalcomanie pronti: vinile da applicare e rimuovere senza residui.', decalc)}
       ${compact ? '</div>' : ''}

@@ -118,7 +118,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
             <div class="vc-f">
               <sc-if value="{{ shipIncluded }}" hint-placeholder-val="{{ false }}">
                 <p class="vc-lbl">Spedizione</p>
-                <p class="vc-in" style="background:#eaf3ff;border-color:#b9d6f7;color:#0b3d75;font-weight:600;">Prezzi strategici: spedizione inclusa</p>
+                <p class="vc-in" style="background:#eaf3ff;border-color:#b9d6f7;color:#0b3d75;font-weight:600;">Prezzi Strategici Offset: spedizione inclusa</p>
                 <label class="vc-check" style="margin-top:12px;"><input type="checkbox" checked="{{ shipPickup }}" onChange="{{ toggleShipPickup }}">Ritiro in sede Roma EUR — € 0</label>
                 <label class="vc-check" style="margin-top:8px;"><input type="checkbox" checked="{{ shipEu }}" onChange="{{ toggleShipEu }}">Consegna in un altro paese dell'Unione Europea</label>
               </sc-if>
@@ -135,7 +135,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
                 <sc-if value="{{ canPickup }}" hint-placeholder-val="{{ false }}"><option value="ritiro">Ritiro in sede Roma EUR — € 0</option></sc-if>
               </select>
               <sc-if value="{{ mixedStrategici }}" hint-placeholder-val="{{ false }}">
-                <p class="vc-hint">La tariffa vale solo per i prodotti su misura: i prodotti Prezzi strategici hanno la spedizione inclusa.</p>
+                <p class="vc-hint">La tariffa vale solo per i prodotti In Digitale: i prodotti Prezzi Strategici Offset hanno la spedizione inclusa.</p>
               </sc-if>
               </sc-if>
               <sc-if value="{{ pickupOnly }}" hint-placeholder-val="{{ false }}">
@@ -235,7 +235,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
                 <div style="min-width:0;">
                   <div style="font-size:17px;font-weight:600;letter-spacing:-0.2px;line-height:1.3;">{{ it.name }}</div>
                   <div style="font-size:12px;letter-spacing:0.04em;font-family:ui-monospace,monospace;color:#636366;margin-top:4px;">Rif. articolo {{ it.code }}<sc-if value="{{ it.hasEan }}" hint-placeholder-val="{{ false }}"> · EAN {{ it.ean }}</sc-if></div>
-                  <sc-if value="{{ it.shipIncludedTag }}" hint-placeholder-val="{{ false }}"><div style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:#eaf3ff;color:#0b3d75;font-size:12px;font-weight:600;">Prezzi strategici · spedizione inclusa</div></sc-if>
+                  <sc-if value="{{ it.shipIncludedTag }}" hint-placeholder-val="{{ false }}"><div style="display:inline-block;margin-top:6px;padding:2px 8px;border-radius:6px;background:#eaf3ff;color:#0b3d75;font-size:12px;font-weight:600;">Prezzi Strategici Offset · spedizione inclusa</div></sc-if>
                 </div>
                 <div style="font-size:21px;font-weight:700;letter-spacing:-0.5px;white-space:nowrap;">€ {{ it.priceFmt }}</div>
               </div>
@@ -326,7 +326,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
         <span>Italia (+1 giorno) € 25,00</span>
         <span>Unione Europea (+2/3 giorni) € 35,00</span>
         <span>Roll-Up 80/85 × 200 cm a Roma e in UE: il 1° a tariffa zona, ogni successivo € 15,00</span>
-        <span>Prezzi strategici: spedizione inclusa</span>
+        <span>Prezzi Strategici Offset: spedizione inclusa</span>
         <span>Ritiro in sede Roma EUR gratuito</span>
         <span>Non spediamo in Città del Vaticano né fuori dall'Unione Europea.</span>
       </div>
@@ -735,12 +735,12 @@ class Component extends DCLogic {
       showZoneSelect: !this.allStrategici(),
       showZonePrices: !this.pickupOnly(),
       mixedStrategici: this.mixedStrategici(),
-      zoneLabel: this.mixedStrategici() ? 'Zona di consegna (solo prodotti su misura)' : 'Zona di consegna',
+      zoneLabel: this.mixedStrategici() ? 'Zona di consegna (solo prodotti In Digitale)' : 'Zona di consegna',
       shipEu: s.shipEu,
       toggleShipEu: () => this.setState({ shipEu: !this.state.shipEu, shipPickup: false }),
       shipPickup: s.shipPickup,
       toggleShipPickup: () => this.setState({ shipPickup: !this.state.shipPickup, shipEu: false }),
-      pickupOnlyNote: s.items.some(i => String(i.productId) === '215') ? 'Il Roll-Up 200/240 × 200 cm (ritiro o UPS) e la Struttura per Eventi (consegna e montaggio a Roma) vanno ordinati separatamente: fai due ordini.' : (this.canPickup() ? 'Roll-Up 200/240 × 200 cm: ritiro gratuito nel nostro punto vendita a Roma oppure spedizione UPS in Italia € 99,00.' : 'Roll-Up 200/240 × 200 cm: spedizione UPS in Italia € 99,00 (con i Prezzi strategici il ritiro non è disponibile).'),
+      pickupOnlyNote: s.items.some(i => String(i.productId) === '215') ? 'Il Roll-Up 200/240 × 200 cm (ritiro o UPS) e la Struttura per Eventi (consegna e montaggio a Roma) vanno ordinati separatamente: fai due ordini.' : (this.canPickup() ? 'Roll-Up 200/240 × 200 cm: ritiro gratuito nel nostro punto vendita a Roma oppure spedizione UPS in Italia € 99,00.' : 'Roll-Up 200/240 × 200 cm: spedizione UPS in Italia € 99,00 (con i Prezzi Strategici Offset il ritiro non è disponibile).'),
       isZoneRitiro: s.shipZone === 'ritiro' && this.canPickup(),
       notZoneRitiro: !(s.shipZone === 'ritiro' && this.canPickup()),
       shippingLabel: s.shipZone === 'ritiro' && this.canPickup() ? 'ritiro in sede (gratuito)' : (n > 0 && s.items.every(i => i.col === 'strategici')) ? 'inclusa' : shippingFee === 0 ? 'gratuita' : ('€ ' + eur(shippingFee)),

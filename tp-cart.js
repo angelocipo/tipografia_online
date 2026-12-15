@@ -84,7 +84,7 @@
       + '</div>'
       + (a.length ? '<div style="padding:16px 20px calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--color-divider, #d6d8db);display:flex;flex-direction:column;gap:10px;">'
         + '<div style="display:flex;justify-content:space-between;align-items:baseline;"><span style="font-size:14px;">Subtotale</span><span style="font-family:var(--font-heading);font-size:24px;">€ ' + eur(TPCart.subtotal()) + '</span></div>'
-        + '<div style="font-size:12px;color:var(--color-neutral-700);">Spedizione calcolata nel checkout (una sola spedizione per ordine; Prezzi Strategici: inclusa). I file da stampare li carichi nel checkout.</div>'
+        + '<div style="font-size:12px;color:var(--color-neutral-700);">Spedizione calcolata nel checkout (una sola spedizione per ordine; Prezzi Strategici Offset: inclusa). I file da stampare li carichi nel checkout.</div>'
         + '<a href="checkout.html" class="btn btn-primary btn-block blueprint" style="display:flex;justify-content:center;">' + corners + 'Vai al checkout</a>'
         + '<a href="' + TPCart.quoteHref() + '" target="_blank" rel="noopener" class="btn btn-secondary btn-block blueprint" style="display:flex;justify-content:center;">' + corners + 'Richiedi un preventivo ufficiale</a>'
         + '<button type="button" data-cart-close class="btn btn-ghost btn-block">Continua gli acquisti</button>'
