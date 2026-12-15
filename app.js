@@ -298,15 +298,33 @@ const PRODUCTS = [
     templatePdf:'template/pieghevole-a4-2-ante.pdf',
     img:'img/piegh-IMG_1027-kl-copia.webp',
     gallery:['img/piegh-IMG_1027-kl-copia.webp'],
-    intro:'Pieghevole aperto A4, chiuso A5 (148 × 210 mm): stampa fronte/retro in quadricromia offset su carta patinata 130 g/m².',
-    features:['Stampa fronte/retro in quadricromia offset','Piega centrale a metà','Prezzi all inclusive: stampa, gestione file e IVA'],
-    specs:{'Formato':'Aperto A4 · chiuso A5','Carta':'Patinata opaca 130 g/m²','Tempi':'Budget 4–6 gg lavorativi · Express 2 gg'},
-    // Reconstructed 1:1 from the real APF config for this product (Consegna → Quantità con prezzi differenziati; Carta Lucida/Opaca non incide sul prezzo).
-    pricing:{ type:'tiersDelivery', unit:'copie',
-      deliveryChoices: ['Budget 1 Settimana', 'Express 2 gg'],
-      tiersByDelivery: [
-        [{qty:100,price:48},{qty:500,price:71},{qty:1000,price:89},{qty:2500,price:138},{qty:5000,price:236},{qty:10000,price:410},{qty:20000,price:769},{qty:30000,price:1169},{qty:40000,price:1563},{qty:50000,price:1902},{qty:60000,price:2315},{qty:70000,price:2784},{qty:80000,price:3037},{qty:90000,price:3427},{qty:100000,price:3619}],
-        [{qty:100,price:81},{qty:500,price:105},{qty:1000,price:122},{qty:2500,price:173},{qty:5000,price:298},{qty:10000,price:500},{qty:20000,price:969},{qty:30000,price:1438},{qty:40000,price:1908},{qty:50000,price:2334},{qty:60000,price:2795},{qty:70000,price:3318},{qty:80000,price:3717},{qty:90000,price:4179},{qty:100000,price:4611}],
+    intro:'Pieghevole aperto A4, chiuso A5 (14,8 × 21 cm) verticale, piega sul lato lungo: stampa fronte/retro in quadricromia su carta patinata lucida 130, 170, 250 o 300 g.',
+    features:['Formato aperto A4, chiuso DIN A5 (14,8×21 cm), verticale','1 piega centrale sul lato lungo','Carta patinata lucida 130 g, 170 g, 250 g o 300 g','Stampa f/r a 4 colori','250 g e 300 g: consegnati cordonati e aperti (non piegati)','Da 10 a 35.000 copie','Tempi di realizzazione: Standard 4–6 gg lavorativi, Express 2 gg o Overnight 1 giorno (130 g fino a 10.000, 170 g fino a 1.000, 250 g fino a 10.000 copie)'],
+    specs:{'Formato':'Aperto A4 · chiuso A5','Carta':'Patinata lucida 130 · 170 · 250 · 300 g','Piega':'1 piega, lato lungo','Tempi':'Standard 4–6 gg · Express 2 gg · Overnight 1 g'},
+    // Prezzi = prezzo Flyeralarm IVA inclusa × 1,6, listino del 15/12/2026. Overnight non disponibile per 300 g.
+    pricing:{ type:'businessCardStrategici', noFinish:true,
+      formats: [
+        { label: 'Aperto A4 · chiuso A5 (14,8×21 cm), verticale', papers: [
+        { label: '130 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [35.52,38.98,47.38,58.27,65.33,89.5,106.85,110.64,179.5,297.82,427.15,506.43,726.86,948.14,1213.79,1443.02,1683.87] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [85.12,88.64,97.25,108.37,115.58,140.27,157.97,161.86,233.2,387.97,553.94,634.93,927.89,1187.81,1526.98,1797.26,2108.82] },
+          { label: 'Overnight 1 giorno lavorativo', readyDays: [1,1], cutoffHour: 10, prices: [119.49,123.09,131.86,143.22,150.58,175.78,193.87,202.91,280.85,446,617.52,705.28] },
+        ] },
+        { label: '170 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [36.83,43.71,54.45,64.85,75.95,90.4,110.14,150.48,234.08,399.02,568.56,738.62,1084.54,1418.96,1762.14,2073.79,2396.45] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [86.45,93.5,104.45,115.09,126.43,141.17,161.36,202.56,288.96,491.34,698.38,908.1,1335.89,1750.7,2175.42] },
+          { label: 'Overnight 1 giorno lavorativo', readyDays: [1,1], cutoffHour: 10, prices: [120.85,128.03,139.22,150.06,161.66,176.72,197.31,244.46] },
+        ] },
+        { label: '250 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [35.97,44.21,57.22,69.76,81.79,94.46,123.04,172.54,298.74,534.19,777.22,1010.75,1481.92,1945.15,2424.42,2839.65,3267.62] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [85.57,94.02,107.28,120.11,132.38,145.33,174.53,225.09,388.9,663.3,979.31,1252.94,1840.99,2400.58,2997.71] },
+          { label: 'Overnight 1 giorno lavorativo', readyDays: [1,1], cutoffHour: 12, prices: [119.95,128.56,142.11,155.2,167.73,180.94,210.78,267.49,441.86,729.15,1055.92,1342.42] },
+        ] },
+        { label: '300 g patinata lucida', qtyLabels: [10,25,50,75,100,250,500,1000,2500,5000,7500,10000,15000,20000,25000,30000,35000], deliveries: [
+          { label: 'Standard 4–6 gg lavorativi', readyDays: [4,6], cutoffHour: 12, prices: [70.06,74.5,83.28,92.4,103.87,122.38,156.18,216.11,428.27,778.06,1119.38,1461.87,2154,2802.38,3490.27,4110.66,4639.07] },
+          { label: 'Express 2 gg lavorativi', readyDays: [2,2], cutoffHour: 12, prices: [120.4,124.93,133.9,143.23,154.93,173.87,208.38,269.58,521.2,952.42,1355.47,1779.41] },
+        ] },
+        ] },
       ],
     } },
   { id:'5794', ean:'0652026573282', nome:'Pieghevoli A4 a 3 Ante 10×21 cm', categoria:'Pieghevoli',
@@ -3846,7 +3864,7 @@ function renderDetail(){
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${paper.deliveries.map((d,i) => `<button class="pill ${i===dIdx?'active':''}" data-bcs-delivery="${i}">${esc(d.label)}</button>`).join('')}
         </div>
-        ${readyInfoHtml(p, delivery.label, dIdx, delivery.readyDays)}
+        ${readyInfoHtml(p, delivery.label, dIdx, delivery.readyDays, delivery.cutoffHour)}
       </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px 14px; margin-bottom:18px;">
         <div>
