@@ -719,6 +719,81 @@
       "source": "/stampa-digitale-tessuti-professionale-in-italia/",
       "destination": "/prodotto/backdrop-in-tessuto",
       "permanent": true
+    },
+    {
+      "source": "/stampa-per-aziende-roma",
+      "destination": "/stampa-per-aziende-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-per-aziende-roma/",
+      "destination": "/stampa-per-aziende-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-per-aziende-roma.dc.html",
+      "destination": "/stampa-per-aziende-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-offset-roma",
+      "destination": "/stampa-offset-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-offset-roma/",
+      "destination": "/stampa-offset-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-offset-roma.dc.html",
+      "destination": "/stampa-offset-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-cataloghi-roma",
+      "destination": "/stampa-cataloghi-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-cataloghi-roma/",
+      "destination": "/stampa-cataloghi-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-cataloghi-roma.dc.html",
+      "destination": "/stampa-cataloghi-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-striscioni-banner-pvc-roma",
+      "destination": "/stampa-striscioni-banner-pvc-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-striscioni-banner-pvc-roma/",
+      "destination": "/stampa-striscioni-banner-pvc-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-striscioni-banner-pvc-roma.dc.html",
+      "destination": "/stampa-striscioni-banner-pvc-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-pannelli-sandwich-forex-roma",
+      "destination": "/stampa-pannelli-sandwich-forex-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-pannelli-sandwich-forex-roma/",
+      "destination": "/stampa-pannelli-sandwich-forex-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-pannelli-sandwich-forex-roma.dc.html",
+      "destination": "/stampa-pannelli-sandwich-forex-roma.html",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -865,6 +940,26 @@
     {
       "source": "/categoria/:slug",
       "destination": "/index.html"
+    },
+    {
+      "source": "/stampa-per-aziende-roma.html",
+      "destination": "/stampa-per-aziende-roma.dc.html"
+    },
+    {
+      "source": "/stampa-offset-roma.html",
+      "destination": "/stampa-offset-roma.dc.html"
+    },
+    {
+      "source": "/stampa-cataloghi-roma.html",
+      "destination": "/stampa-cataloghi-roma.dc.html"
+    },
+    {
+      "source": "/stampa-striscioni-banner-pvc-roma.html",
+      "destination": "/stampa-striscioni-banner-pvc-roma.dc.html"
+    },
+    {
+      "source": "/stampa-pannelli-sandwich-forex-roma.html",
+      "destination": "/stampa-pannelli-sandwich-forex-roma.dc.html"
     }
   ]
 }
