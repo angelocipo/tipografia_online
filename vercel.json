@@ -257,12 +257,12 @@
     },
     {
       "source": "/roll-up-express-consegna-roma-eur",
-      "destination": "/roll-up-express-consegna-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/roll-up-express-consegna-roma-eur/",
-      "destination": "/roll-up-express-consegna-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -277,12 +277,12 @@
     },
     {
       "source": "/rollup-economico",
-      "destination": "/rollup-economico.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/rollup-economico/",
-      "destination": "/rollup-economico.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -307,22 +307,22 @@
     },
     {
       "source": "/stampa-rollup-banner-espositore-roma-eur",
-      "destination": "/stampa-rollup-banner-espositore-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/stampa-rollup-banner-espositore-roma-eur/",
-      "destination": "/stampa-rollup-banner-espositore-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/stampa-rollup-roma-eur-24h",
-      "destination": "/stampa-rollup-roma-eur-24h.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/stampa-rollup-roma-eur-24h/",
-      "destination": "/stampa-rollup-roma-eur-24h.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -372,12 +372,12 @@
     },
     {
       "source": "/stampa-rollup-roma-eur-24h.dc.html",
-      "destination": "/stampa-rollup-roma-eur-24h.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/stampa-rollup-banner-espositore-roma-eur.dc.html",
-      "destination": "/stampa-rollup-banner-espositore-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -387,7 +387,7 @@
     },
     {
       "source": "/roll-up-express-consegna-roma-eur.dc.html",
-      "destination": "/roll-up-express-consegna-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -397,7 +397,7 @@
     },
     {
       "source": "/rollup-economico.dc.html",
-      "destination": "/rollup-economico.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -702,12 +702,12 @@
     },
     {
       "source": "/consegna-merci",
-      "destination": "/roll-up-express-consegna-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
       "source": "/consegna-merci/",
-      "destination": "/roll-up-express-consegna-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
       "permanent": true
     },
     {
@@ -794,6 +794,66 @@
       "source": "/stampa-pannelli-sandwich-forex-roma.dc.html",
       "destination": "/stampa-pannelli-sandwich-forex-roma.html",
       "permanent": true
+    },
+    {
+      "source": "/stampa-rollup-roma-eur-24h.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/roll-up-express-consegna-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/rollup-economico.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/stampa-rollup-banner-espositore-roma-eur.html",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/product/stampa-rollup-in-24h-roma-eur",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/product/stampa-rollup-in-24h-roma-eur/",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/product/https-www-tipografia-online-product-stampa-rollup-in-24h-roma-eur",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/product/https-www-tipografia-online-product-stampa-rollup-in-24h-roma-eur/",
+      "destination": "/roll-up-in-24-ore-roma.html",
+      "permanent": true
+    },
+    {
+      "source": "/product/stampa-roll-up-200-x-200-cm",
+      "destination": "/prodotto/stampa-roll-up-200-240-200-cm",
+      "permanent": true
+    },
+    {
+      "source": "/product/stampa-roll-up-200-x-200-cm/",
+      "destination": "/prodotto/stampa-roll-up-200-240-200-cm",
+      "permanent": true
+    },
+    {
+      "source": "/product/stampa-roll-up-150-x-200-cm",
+      "destination": "/prodotto/stampa-roll-up-150-200-cm",
+      "permanent": true
+    },
+    {
+      "source": "/product/stampa-roll-up-150-x-200-cm/",
+      "destination": "/prodotto/stampa-roll-up-150-200-cm",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -810,28 +870,12 @@
       "destination": "/contattateci.dc.html"
     },
     {
-      "source": "/stampa-rollup-roma-eur-24h.html",
-      "destination": "/stampa-rollup-roma-eur-24h.dc.html"
-    },
-    {
-      "source": "/stampa-rollup-banner-espositore-roma-eur.html",
-      "destination": "/stampa-rollup-banner-espositore-roma-eur.dc.html"
-    },
-    {
       "source": "/roll-up-in-24-ore-roma.html",
       "destination": "/roll-up-in-24-ore-roma.dc.html"
     },
     {
-      "source": "/roll-up-express-consegna-roma-eur.html",
-      "destination": "/roll-up-express-consegna-roma-eur.dc.html"
-    },
-    {
       "source": "/rollup-landing-2025.html",
       "destination": "/rollup-landing-2025.dc.html"
-    },
-    {
-      "source": "/rollup-economico.html",
-      "destination": "/rollup-economico.dc.html"
     },
     {
       "source": "/abbigliamento-personalizzato-roma.html",
