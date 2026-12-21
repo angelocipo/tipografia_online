@@ -169,8 +169,8 @@ function buildFatturaData(session, lineItemsData) {
   });
   const cd = session.customer_details || {};
   return {
-    k: 'fattura', ref: orderRef(session), pay: md.payment_method === 'PayPal' ? 'PayPal' : md.payment_method === 'Bonifico' ? 'Bonifico' : 'Stripe',
-    payId: md.payment_method === 'PayPal' ? (md.paypal_order || '') : '', totalCents: session.amount_total - depositCents, dep: depositCents,
+    k: 'fattura', ref: orderRef(session), pay: md.payment_method === 'PayPal' ? 'PayPal' : md.payment_method === 'Bonifico' ? 'Bonifico' : md.payment_method === 'Nexi' ? 'Nexi' : 'Stripe',
+    payId: md.payment_method === 'PayPal' ? (md.paypal_order || '') : md.payment_method === 'Nexi' ? (md.nexi_order || '') : '', totalCents: session.amount_total - depositCents, dep: depositCents,
     pd: new Date((session.created ? session.created * 1000 : Date.now())).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }),
     c: { email: md.inv_email || cd.email || session.customer_email || '', type: isCompany ? 'azienda' : 'privato', name: md.inv_name || cd.name || '', company: md.inv_company || '',
       vat: md.inv_vat || '', cf: md.inv_cf || '', sdi: md.inv_sdi || '', pec: md.inv_pec || '',
@@ -280,7 +280,7 @@ async function processPaidOrder(session, lineItemsData) {
           xmlAttachments = [{ filename: f.filename, content: Buffer.from(f.xml, 'utf8').toString('base64') }];
           xmlWarnings = f.warnings;
           if (fatturaData.dep) xmlWarnings.unshift(`Caparra € ${(fatturaData.dep / 100).toFixed(2).replace('.', ',')} incassata ma esclusa dalla fattura (da restituire dopo ispezione)`);
-          if (fatturaData.pay !== 'Stripe') xmlWarnings.unshift(fatturaData.pay === 'Bonifico' ? 'Ordine da pagare con bonifico: emetti la fattura solo dopo l\'accredito e correggi su Aruba la data di incasso' : `Ordine pagato con ${fatturaData.pay}, non con carta di credito`);
+          if (fatturaData.pay !== 'Stripe' && fatturaData.pay !== 'Nexi') xmlWarnings.unshift(fatturaData.pay === 'Bonifico' ? 'Ordine da pagare con bonifico: emetti la fattura solo dopo l\'accredito e correggi su Aruba la data di incasso' : `Ordine pagato con ${fatturaData.pay}, non con carta di credito`);
         }
       } catch (xmlErr) {
         console.error('Fattura XML generation failed for session', session.id, xmlErr);
@@ -617,7 +617,7 @@ function ownerBlockHtml(order, buyerEmail, session, fatturaLink, hasXml, xmlWarn
       : 'Come fatturazione' + (md.shipping_zone === 'ue' && md.ship_country ? ' — ' + md.ship_country : '')],
     ['Cellulare consegna', md.ship_phone || '—'],
     ['Lingua cliente', md.lang === 'en' ? 'Inglese' : 'Italiano'],
-    ['Pagamento', md.payment_method === 'PayPal' ? `PayPal (ordine ${md.paypal_order || '—'})` : md.payment_method === 'Bonifico' ? 'BONIFICO — da verificare sul conto prima di stampare' : 'Carta (Stripe)'],
+    ['Pagamento', md.payment_method === 'PayPal' ? `PayPal (ordine ${md.paypal_order || '—'})` : md.payment_method === 'Bonifico' ? 'BONIFICO — da verificare sul conto prima di stampare' : md.payment_method === 'Nexi' ? `Carta (Nexi) — transazione ${md.nexi_order || '—'}, autorizzazione ${md.nexi_auth || '—'}` : 'Carta (Stripe)'],
   ];
   if (hasXml) {
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');

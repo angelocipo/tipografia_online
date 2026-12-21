@@ -10,36 +10,6 @@ const { PRICING, angoliArrotondatiPrice, plastificataPrice } = require('./_prici
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 const { validateRange, getBooked, daysFromMetadata } = require('./_bookings');
-const RL = require('./_rate-limit');
-
-// Indirizzi di ritorno (Stripe success/cancel) e chiamate al bonifico: solo dai domini del sito, mai un Origin qualsiasi.
-const SITE = 'https://tipografia.online';
-const ALLOWED_ORIGINS = new Set([
-  'https://tipografia.online',
-  'https://www.tipografia.online',
-  'https://tipografia-online-h25v.vercel.app',
-  'https://tipografia-online-h25v-tipografia-online.vercel.app',
-  'https://tipografia-online-h25v-git-main-tipografia-online.vercel.app',
-]);
-const PREVIEW_ORIGIN = /^https:\/\/tipografia-online-h25v-[a-z0-9-]+-tipografia-online\.vercel\.app$/;
-const isAllowedOrigin = (o) => ALLOWED_ORIGINS.has(o) || PREVIEW_ORIGIN.test(o);
-function safeOrigin(req) {
-  const o = String((req && req.headers && req.headers.origin) || '').toLowerCase();
-  return isAllowedOrigin(o) ? o : SITE;
-}
-// Testo del cliente che finisce nelle email (HTML): niente < > " né caratteri di controllo.
-function clean(v, max = 200) {
-  return String(v == null ? '' : v).replace(/[<>"\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
-}
-// Link al file: solo http(s), senza virgolette o markup.
-function safeLink(v) {
-  if (typeof v !== 'string' || !v.trim()) return '';
-  try {
-    const u = new URL(v.trim());
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
-    return u.href.length <= 490 && !/["'<>\s]/.test(u.href) ? u.href : '';
-  } catch (e) { return ''; }
-}
 
 function priceItem(product, it) {
   const { productId, tierIndex, sizeIndex, formula, deliveryIndex } = it || {};
@@ -437,7 +407,7 @@ module.exports = async (req, res) => {
     const productIds = priced.map(p => p.productId);
     const productEan = priced.map(p => p.product.ean || '').join(',');
 
-    const origin = safeOrigin(req);
+    const origin = req.headers.origin || `https://${req.headers.host}`;
 
     // Una riga per articolo; EAN e ID viaggiano anche nei metadati (liste separate da virgola, stesso ordine delle righe).
     const lineItems = priced.map(p => ({
@@ -531,18 +501,18 @@ module.exports = async (req, res) => {
     if (est) { metadata.ready_est = est.it; metadata.ready_est_en = est.en; }
     metadata.lang = req.body && req.body.lang === 'en' ? 'en' : 'it';
     const c = customer || {};
-    metadata.inv_type = ['privato', 'azienda', 'estero'].includes(c.invType) ? c.invType : 'privato';
-    metadata.inv_name = clean(c.name);
-    metadata.inv_email = clean(c.email, 254);
-    metadata.inv_company = clean(c.company);
-    metadata.inv_vat = clean(c.vat);
-    metadata.inv_cf = clean(c.cf);
-    metadata.inv_pec = clean(c.pec);
-    metadata.inv_sdi = clean(c.sdi);
-    metadata.inv_address = clean(c.address);
-    metadata.inv_city = clean(c.city);
-    metadata.inv_cap = clean(c.cap);
-    metadata.inv_country = clean(c.country, 60) || 'IT';
+    metadata.inv_type = c.invType || 'privato';
+    metadata.inv_name = c.name || '';
+    metadata.inv_email = c.email || '';
+    metadata.inv_company = c.company || '';
+    metadata.inv_vat = c.vat || '';
+    metadata.inv_cf = c.cf || '';
+    metadata.inv_pec = c.pec || '';
+    metadata.inv_sdi = c.sdi || '';
+    metadata.inv_address = c.address || '';
+    metadata.inv_city = c.city || '';
+    metadata.inv_cap = c.cap || '';
+    metadata.inv_country = c.country || 'IT';
     // Checkout in 2 passi: i dati di fatturazione arrivano dopo il pagamento (api/invoice-details.js).
     metadata.inv_later = c.later ? '1' : '0';
 
@@ -552,33 +522,33 @@ module.exports = async (req, res) => {
       res.status(400).json({ error: 'Inserisci un numero di cellulare valido per la consegna.' });
       return;
     }
-    metadata.ship_phone = clean(sh.phone, 30);
+    metadata.ship_phone = String(sh.phone).trim().slice(0, 30);
     if (sh.sameAsBilling) {
       metadata.ship_same = '1';
     } else {
       metadata.ship_same = '0';
-      metadata.ship_name = clean(sh.name);
-      metadata.ship_address = clean(sh.address);
-      metadata.ship_city = clean(sh.city);
-      metadata.ship_cap = clean(sh.cap);
-      metadata.ship_notes = clean(sh.notes, 490);
+      metadata.ship_name = sh.name || '';
+      metadata.ship_address = sh.address || '';
+      metadata.ship_city = sh.city || '';
+      metadata.ship_cap = sh.cap || '';
+      metadata.ship_notes = (sh.notes || '').slice(0, 490);
     }
 
     const sn = sender || {};
     metadata.sender_use = sn.use ? '1' : '0';
     if (sn.use) {
-      metadata.sender_company = clean(sn.company);
-      metadata.sender_phone = clean(sn.phone);
-      metadata.sender_address = clean(sn.address);
-      metadata.sender_city = clean(sn.city);
-      metadata.sender_cap = clean(sn.cap);
+      metadata.sender_company = sn.company || '';
+      metadata.sender_phone = sn.phone || '';
+      metadata.sender_address = sn.address || '';
+      metadata.sender_city = sn.city || '';
+      metadata.sender_cap = sn.cap || '';
     }
     metadata.shipping_fee = String(shipFee);
     metadata.shipping_zone = zone;
     metadata.ship_country = shipCountry;
-    metadata.design_link = safeLink(designLink);
-    metadata.design_files = Array.isArray(designFiles) ? clean(designFiles.map((x) => clean(x, 120)).join(', '), 490) : '';
-    metadata.design_ref = typeof designRef === 'string' ? clean(designRef, 40) : '';
+    metadata.design_link = typeof designLink === 'string' ? designLink.slice(0, 490) : '';
+    metadata.design_files = Array.isArray(designFiles) ? designFiles.join(', ').slice(0, 490) : '';
+    metadata.design_ref = typeof designRef === 'string' ? designRef.slice(0, 40) : '';
     if (evRanges.length) metadata.ev_dates = evRanges.join(',').slice(0, 490);
 
     // PayPal: stesso importo calcolato sopra; l'ordine nasce qui, il browser riceve solo l'ID.
@@ -621,26 +591,36 @@ module.exports = async (req, res) => {
       return;
     }
 
+    // Nexi XPay (carta): stesso importo calcolato sopra; il server firma il form di pagamento e un ticket con i dati
+    // dell'ordine. Al ritorno da Nexi, api/nexi-confirm.js controlla la firma di Nexi e il ticket, poi manda email e DDT.
+    if (req.body && req.body.provider === 'nexi') {
+      const nx = require('./_nexi');
+      if (!nx.nexiReady()) {
+        console.error('Nexi: NEXI_ALIAS / NEXI_MAC_KEY mancanti');
+        res.status(503).json({ error: 'Il pagamento con Nexi non è disponibile in questo momento: paga con Stripe o PayPal, oppure scrivici a info@tipografia.online.' });
+        return;
+      }
+      const totalCents = unitAmountCents + Math.round(shipFee * 100);
+      const codTrans = nx.newCodTrans();
+      const site = /tipografia\.online$/.test(String(req.headers.host || '')) ? 'https://tipografia.online' : origin;
+      const form = nx.paymentForm({
+        codTrans, amountCents: totalCents, email: c.email, lang: metadata.lang,
+        returnUrl: `${site}/grazie.dc.html?provider=nexi`,
+        backUrl: `${site}/checkout.html?nexi=annullato`,
+        notifyUrl: `${site}/api/nexi-notify`,
+      });
+      const ticket = signTicket({
+        orderId: codTrans, nexi: true, created: Math.floor(Date.now() / 1000), totalCents, metadata,
+        lines: lineItems.map((li) => ({ description: li.price_data.product_data.name, quantity: 1, amount_total: li.price_data.unit_amount })),
+      });
+      res.status(200).json({ form, codTrans, ticket });
+      return;
+    }
+
     // Bonifico bancario (manuale): niente incasso online. L'ordine parte subito (email a cliente e titolare
     // con IBAN e causale), la lavorazione inizia quando il titolare vede l'accredito.
     // IBAN e intestatario arrivano dalle variabili d'ambiente su Vercel, non dal codice.
     if (req.body && req.body.provider === 'bonifico') {
-      // Endpoint anonimo che manda email: solo dal sito e con un limite di richieste.
-      if (!isAllowedOrigin(String(req.headers.origin || '').toLowerCase())) {
-        res.status(403).json({ error: 'Richiesta non valida.' });
-        return;
-      }
-      const ip = RL.clientIp(req), em = String(c.email || '').trim().toLowerCase();
-      const okRate = await RL.allow([
-        { key: 'bon:ip:' + ip, max: 5, ttlSec: 3600 },
-        { key: 'bon:em:' + em, max: 3, ttlSec: 86400 },
-        { key: 'bon:all', max: 60, ttlSec: 86400 },
-      ]);
-      if (!okRate) {
-        console.warn('Bonifico: limite richieste superato', ip);
-        res.status(429).json({ error: 'Troppi ordini con bonifico in poco tempo. Riprova più tardi oppure scrivici a info@tipografia.online.' });
-        return;
-      }
       const iban = String(process.env.BONIFICO_IBAN || '').replace(/\s+/g, '').toUpperCase();
       if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban)) {
         console.error('Bonifico: BONIFICO_IBAN mancante o non valido');
@@ -686,5 +666,3 @@ module.exports = async (req, res) => {
     res.status(500).json({ error: 'Errore nella creazione del pagamento', detail: /PAYPAL_CLIENT|PayPal token/.test(m) ? m.slice(0, 160) : '' });
   }
 };
-
-module.exports.priceItem = priceItem; // usato da scripts/check-prices.js

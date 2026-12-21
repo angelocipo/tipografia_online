@@ -155,7 +155,7 @@ function buildFattura(inv) {
   const bonifico = inv.pay === 'Bonifico';
   const pagato = inv.pay === 'PayPal'
     ? `pagato online con PayPal${inv.payId ? ' (' + inv.payId + ')' : ''}`
-    : bonifico ? 'pagato con bonifico bancario' : 'pagato online con carta (Stripe)';
+    : bonifico ? 'pagato con bonifico bancario' : inv.pay === 'Nexi' ? `pagato online con carta (Nexi${inv.payId ? ' ' + inv.payId : ''})` : 'pagato online con carta (Stripe)';
   // Bonifico: MP05 e IBAN del titolare (variabile d'ambiente BONIFICO_IBAN); la data di incasso va verificata.
   const ibanPag = bonifico ? String(process.env.BONIFICO_IBAN || '').replace(/\s+/g, '').toUpperCase() : '';
   if (bonifico) warnings.push("Bonifico: data di incasso = data dell'ordine, correggila se l'accredito è arrivato in un altro giorno");

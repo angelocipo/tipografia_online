@@ -56,6 +56,11 @@ module.exports = async (req, res) => {
       if (!g.ok || o.status !== 'COMPLETED') { res.status(404).json({ error: 'Ordine non pagato' }); return; }
       lines = t.lines || [];
       session = { id: orderID, created: Math.floor(Date.now() / 1000), amount_total: t.totalCents, metadata: { ...(t.metadata || {}), payment_method: 'PayPal', paypal_order: orderID } };
+    } else if (b.nexi && b.nexi.codTrans) {
+      // Nexi: firma di Nexi sull'esito + ticket firmato dal server (stesso codTrans e importo).
+      const r = require('./_nexi').paidSession(b.nexi, b.ticket);
+      if (r.error) { res.status(400).json({ error: r.error === 'Pagamento non riuscito' ? 'Ordine non pagato' : 'Ordine non valido' }); return; }
+      session = r.session; lines = r.lines;
     } else if (b.bonifico && b.bonifico.id) {
       // Bonifico: ordine non ancora incassato, ma creato e firmato dal server (create-checkout-session.js).
       const id = String(b.bonifico.id);
@@ -81,11 +86,11 @@ module.exports = async (req, res) => {
       attachments = [{ filename: f.filename, content: Buffer.from(f.xml, 'utf8').toString('base64') }];
       warnings = f.warnings || [];
       if (fd.dep) warnings.unshift(`Caparra € ${(fd.dep / 100).toFixed(2).replace('.', ',')} incassata ma esclusa dalla fattura (da restituire dopo ispezione)`);
-      if (fd.pay !== 'Stripe') warnings.unshift(fd.pay === 'Bonifico' ? 'Ordine da pagare con bonifico: emetti la fattura solo dopo l\'accredito e correggi su Aruba la data di incasso' : `Ordine pagato con ${fd.pay}, non con carta di credito`);
+      if (fd.pay !== 'Stripe' && fd.pay !== 'Nexi') warnings.unshift(fd.pay === 'Bonifico' ? 'Ordine da pagare con bonifico: emetti la fattura solo dopo l\'accredito e correggi su Aruba la data di incasso' : `Ordine pagato con ${fd.pay}, non con carta di credito`);
     } catch (e) { console.error('invoice-details: XML non generato', fd.ref, e); }
 
     const rows = [
-      ['Ordine', '#' + fd.ref + ' · € ' + (session.amount_total / 100).toFixed(2).replace('.', ',') + ' · ' + (fd.pay === 'PayPal' ? 'PayPal' : fd.pay === 'Bonifico' ? 'Bonifico (da verificare)' : 'Carta (Stripe)')],
+      ['Ordine', '#' + fd.ref + ' · € ' + (session.amount_total / 100).toFixed(2).replace('.', ',') + ' · ' + (fd.pay === 'PayPal' ? 'PayPal' : fd.pay === 'Bonifico' ? 'Bonifico (da verificare)' : fd.pay === 'Nexi' ? 'Carta (Nexi)' : 'Carta (Stripe)')],
       ['Tipo', type === 'azienda' ? 'Azienda' : type === 'estero' ? 'Estero' : 'Privato'],
       ['Nome', c.name], ['Email', c.email], ['Ragione sociale', c.company], ['P. IVA', c.vat], ['Codice fiscale', c.cf],
       ['SDI', c.sdi], ['PEC', c.pec], ['Indirizzo', [c.address, c.cap, c.city, c.country].filter(Boolean).join(', ')],
