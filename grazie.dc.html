@@ -293,7 +293,7 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
 </x-dc>
 <script type="text/x-dc" data-dc-script>
 class Component extends DCLogic {
-  state = { orderRef: '', fileMsg: '', recap: null, sessionId: '', paypal: null, bonifico: null, bonId: '',
+  state = { orderRef: '', fileMsg: '', recap: null, sessionId: '', paypal: null, bonifico: null, bonId: '', nexi: null,
     invType: 'privato', inv: { name: '', email: '', company: '', vat: '', cf: '', pec: '', sdi: '', address: '', city: '', cap: '', country: '' },
     invSending: false, invSent: false, invErr: null };
 
@@ -318,6 +318,7 @@ class Component extends DCLogic {
       const body = { customer: { type: this.state.invType, ...this.state.inv } };
       if (this.state.sessionId) body.session_id = this.state.sessionId;
       else if (this.state.bonifico) body.bonifico = { id: this.state.bonifico.id, ticket: this.state.bonifico.ticket };
+      else if (this.state.nexi) { body.nexi = this.state.nexi.p; body.ticket = this.state.nexi.ticket; }
       else body.paypal = this.state.paypal;
       const r = await fetch('/api/invoice-details', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
@@ -371,15 +372,36 @@ class Component extends DCLogic {
     const bonId = /^bon_[a-f0-9]{24}$/.test(params.get('bonifico') || '') ? params.get('bonifico') : '';
     let bonifico = null;
     if (bonId) { try { const b = JSON.parse(sessionStorage.getItem('tp_bon') || 'null'); if (b && b.id === bonId) bonifico = b; } catch (e) {} }
-    // Stesso codice dell'email: per PayPal il token è l'ID dell'ordine incassato.
-    const orderRef = (sessionId || token || bonId) ? this.refFromSessionId(sessionId || token || bonId) : '';
+    // Nexi: esito firmato nei parametri del ritorno; il ticket dell'ordine l'ha salvato il checkout in localStorage.
+    let nexi = null, nxId = '';
+    if (params.get('provider') === 'nexi' && /^[A-Za-z0-9]{1,30}$/.test(params.get('codTrans') || '')) {
+      if (params.get('esito') !== 'OK') { location.replace('checkout.html?nexi=ko'); return; }
+      nxId = params.get('codTrans');
+      const p = {};
+      ['codTrans', 'esito', 'importo', 'divisa', 'data', 'orario', 'codAut', 'mac'].forEach((k) => { p[k] = params.get(k) || ''; });
+      let ticket = '';
+      try { ticket = localStorage.getItem('tp_nx_' + nxId) || ''; } catch (e) {}
+      nexi = { p, ticket };
+    }
+    // Stesso codice dell'email: per PayPal il token è l'ID dell'ordine incassato, per Nexi il codTrans.
+    const orderRef = (sessionId || token || bonId || nxId) ? this.refFromSessionId(sessionId || token || bonId || nxId) : '';
     let recap = null;
     if (orderRef) { try { recap = JSON.parse(localStorage.getItem('tp_last_order') || 'null'); } catch (e) {} }
     let paypal = null, sent = false, email = '';
     if (token && !sessionId) { try { const pp = JSON.parse(sessionStorage.getItem('tp_pp_ticket') || 'null'); if (pp && pp.orderID === token) paypal = pp; } catch (e) {} }
     try { sent = localStorage.getItem('tp_inv_sent_' + orderRef) === '1'; } catch (e) {}
     try { const c = JSON.parse(localStorage.getItem('tp_customer') || 'null'); email = (c && c.email) || (recap && recap.email) || ''; } catch (e) {}
-    this.setState({ orderRef, recap, sessionId: sessionId || '', paypal, bonifico, bonId, invSent: sent, inv: { ...this.state.inv, email } });
+    this.setState({ orderRef, recap, sessionId: sessionId || '', paypal, bonifico, bonId, nexi: nexi && nexi.ticket ? nexi : null, invSent: sent, inv: { ...this.state.inv, email } });
+    // Nexi: conferma dell'ordine (email al cliente e al titolare + DDT) una sola volta per pagamento.
+    if (nexi && nexi.ticket) {
+      let first = true;
+      try { if (localStorage.getItem('tp_nx_done_' + nxId)) first = false; else localStorage.setItem('tp_nx_done_' + nxId, String(Date.now())); } catch (e) {}
+      if (first) {
+        fetch('/api/nexi-confirm', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nexi: nexi.p, ticket: nexi.ticket }) })
+          .then((r) => { if (!r.ok) throw new Error('x'); })
+          .catch(() => { try { localStorage.removeItem('tp_nx_done_' + nxId); } catch (e) {} });
+      }
+    }
     // Ordine pagato: il carrello si svuota.
     if (orderRef) { try { localStorage.removeItem('tp_cart'); } catch (e) {} }
     this.sendDesignFiles(orderRef);
@@ -422,7 +444,7 @@ class Component extends DCLogic {
       { label: 'Telefono', value: sn.phone || '—' },
     ] : [];
     const st = this.state, setInv = (k) => (e) => this.setState({ inv: { ...this.state.inv, [k]: e.target.value } });
-    const canInvoice = !!(st.orderRef && (st.sessionId || st.paypal || st.bonifico));
+    const canInvoice = !!(st.orderRef && (st.sessionId || st.paypal || st.bonifico || st.nexi));
     const bon = st.bonifico, isBon = !!st.bonId;
     return {
       showInvoice: canInvoice,

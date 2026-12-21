@@ -283,12 +283,13 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
           </sc-if>
 
           <button type="submit" class="vc-btn" disabled="{{ submitting }}" style="margin-top:22px;">{{ submitLabel }}</button>
-          <p style="font-size:13px;color:#636366;text-align:center;margin:12px 0 0;">Pagamento sicuro con Stripe o PayPal. Dati per la fattura subito dopo il pagamento.</p>
+          <p style="font-size:13px;color:#636366;text-align:center;margin:12px 0 0;">Pagamento sicuro con Stripe, PayPal o Nexi. Dati per la fattura subito dopo il pagamento.</p>
 
           <sc-if value="{{ hasProduct }}" hint-placeholder-val="{{ false }}">
             <div class="vc-or"><span></span><em>oppure</em><span></span></div>
             <!-- PayPal limita i pulsanti a 750 px. -->
             <div id="paypal-checkout-slot" style="min-height:45px;"></div>
+            <button type="button" class="vc-btn2" disabled="{{ submitting }}" onClick="{{ payNexi }}" style="margin-top:14px;">{{ nexiLabel }}</button>
             <sc-if value="{{ canBonifico }}" hint-placeholder-val="{{ true }}">
               <button type="button" class="vc-btn2" disabled="{{ submitting }}" onClick="{{ payBonifico }}" style="margin-top:14px;">{{ bonificoLabel }}</button>
               <p style="font-size:13px;color:#636366;text-align:center;margin:8px 0 0;">Ti mostriamo IBAN e causale. La lavorazione inizia quando riceviamo l'accredito.</p>
@@ -383,7 +384,12 @@ class Component extends DCLogic {
       .map(([k, v]) => ({ label: this.humanizeKey(k), value: String(v) }));
   }
 
-  componentDidMount() { this.initCart(0); }
+  componentDidMount() {
+    this.initCart(0);
+    // Ritorno da Nexi senza pagamento (annullato o non riuscito): il carrello resta, si può riprovare.
+    const nx = new URLSearchParams(location.search).get('nexi');
+    if (nx === 'annullato' || nx === 'ko') this.setState({ errorMsg: nx === 'ko' ? 'Pagamento Nexi non riuscito: nessun addebito. Puoi riprovare o scegliere un altro metodo.' : 'Pagamento Nexi annullato: il carrello è ancora qui, puoi riprovare.' });
+  }
 
   // tp-cart.js (helmet) può finire di caricarsi dopo il mount: si attende come per PayPal.
   initCart(attempts) {
@@ -661,6 +667,38 @@ class Component extends DCLogic {
 
   // Bonifico bancario: niente incasso online. Il server crea l'ordine, manda le email con IBAN e causale
   // e risponde con un ticket firmato; la pagina "grazie" mostra le coordinate e raccoglie i dati fattura.
+  // Nexi XPay (carta): il server firma il form di pagamento e un ticket con i dati dell'ordine; il ticket resta nel
+  // browser e torna al server dalla pagina "grazie" (api/nexi-confirm.js), insieme all'esito firmato da Nexi.
+  async payNexi() {
+    const err = this.validate();
+    if (err) { this.setState({ errorMsg: err }); return; }
+    try {
+      const i = this.state.inv || {};
+      localStorage.setItem('tp_customer', JSON.stringify({
+        name: (this.state.ship || {}).name || '', email: i.email || '', phone: (this.state.ship || {}).phone || '', company: '',
+      }));
+    } catch (ex) {}
+    this.saveRecap();
+    this.setState({ submitting: true, errorMsg: null });
+    try {
+      const res = await fetch('/api/create-checkout-session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(this.buildPaymentBody({ provider: 'nexi' })),
+      });
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok || !d.form || !d.codTrans) throw new Error(d.error || 'Pagamento Nexi non disponibile, riprova.');
+      try { localStorage.setItem('tp_nx_' + d.codTrans, d.ticket); } catch (ex) {}
+      const f = document.createElement('form');
+      f.method = 'POST'; f.action = d.form.action; f.acceptCharset = 'ISO-8859-1';
+      Object.keys(d.form.fields).forEach((k) => { const inp = document.createElement('input'); inp.type = 'hidden'; inp.name = k; inp.value = d.form.fields[k]; f.appendChild(inp); });
+      document.body.appendChild(f);
+      f.submit();
+    } catch (ex) {
+      this.setState({ submitting: false, errorMsg: ex.message || 'Pagamento Nexi non disponibile, riprova.' });
+    }
+  }
+
   async payBonifico() {
     const err = this.validate();
     if (err) { this.setState({ errorMsg: err }); return; }
@@ -797,6 +835,8 @@ class Component extends DCLogic {
       canBonifico: n > 0 && !s.items.some(i => String(i.productId) === '215'),
       bonificoLabel: s.submitting ? 'Attendere…' : 'Paga con bonifico bancario',
       payBonifico: () => this.payBonifico(),
+      nexiLabel: s.submitting ? 'Attendere…' : 'Paga con carta (Nexi)',
+      payNexi: () => this.payNexi(),
       handleSubmit: (e) => this.submit(e),
       preventivoHref: 'preventivo.html?cart=1&zona=' + encodeURIComponent(s.shipZone || 'roma_centro') + '&sped=' + shippingFee.toFixed(2),
     };
