@@ -586,6 +586,8 @@ const PRODUCTS = [
       deliveryChoices: ['Standard 4–6 gg', 'Express 2 gg', 'Overnight 1 gg'],
       readyDays: [[4,6], [2,2], [1,1]],
       readyCutoffHours: [10, 10, 9],
+      defaultQtyIdx: 1, // apertura su Standard 50 pz (la riga da 1 pz a € 1 resta per le prove)
+      fromQtyIdx: 1, // prezzo "a partire da" calcolato da 50 pz
       tiersByDelivery: [
         [{qty:1,price:1},{qty:50,price:18.22},{qty:75,price:19.7},{qty:100,price:20.69},{qty:250,price:24.14},{qty:500,price:27.41},{qty:1000,price:32.77},{qty:2500,price:49.66},{qty:5000,price:77.68},{qty:7500,price:103.09},{qty:10000,price:128.32},{qty:15000,price:179.73},{qty:20000,price:228.27},{qty:25000,price:279.73},{qty:30000,price:330.77},{qty:40000,price:432.51},{qty:50000,price:542.58}],
         [{qty:50,price:53.07},{qty:75,price:53.92},{qty:100,price:54.56},{qty:250,price:58.16},{qty:500,price:61.02},{qty:1000,price:66.38},{qty:2500,price:83.71},{qty:5000,price:111.73},{qty:7500,price:137.15},{qty:10000,price:162.43},{qty:15000,price:213.86},{qty:20000,price:262.42},{qty:25000,price:313.87},{qty:30000,price:364.93},{qty:40000,price:466.7},{qty:50000,price:602.13}],
@@ -2269,7 +2271,8 @@ function fmtUnit(n){ const v = Number(n); const d = v >= 1 ? 2 : 3; return v.toL
 function fmtEUR(n){ const v = Math.round(Number(n)*100)/100; return v.toLocaleString('it-IT', {minimumFractionDigits:2, maximumFractionDigits:2}); }
 function priceFrom(p){
   if (p.pricing.type === 'tiers') return p.pricing.tiers[0].price;
-  if (p.pricing.type === 'tiersDelivery') return Math.min(...p.pricing.tiersByDelivery.map(t => t[0].price));
+  // fromQtyIdx: salta le righe di prova (es. 1 pz a € 1) nel prezzo "a partire da" delle schede.
+  if (p.pricing.type === 'tiersDelivery') return Math.min(...p.pricing.tiersByDelivery.map(t => t[Math.min(p.pricing.fromQtyIdx ?? 0, t.length - 1)].price));
   if (p.pricing.type === 'size') return Math.min(...p.pricing.variants.map(v=>v.price));
   if (p.pricing.type === 'businessCardRilievo') return Math.min(...p.pricing.formats.flatMap(f => f.papers.flatMap(pp => pp.tiers.map(t => t.price))));
   if (p.pricing.type === 'forexPvc') return Math.round((Math.min(...p.pricing.fa.flat(3)) * p.pricing.markup + p.pricing.handling) * 100) / 100;
