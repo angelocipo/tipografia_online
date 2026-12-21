@@ -283,13 +283,12 @@ select.vc-in{appearance:none;-webkit-appearance:none;padding-right:40px;backgrou
           </sc-if>
 
           <button type="submit" class="vc-btn" disabled="{{ submitting }}" style="margin-top:22px;">{{ submitLabel }}</button>
-          <p style="font-size:13px;color:#636366;text-align:center;margin:12px 0 0;">Pagamento sicuro con Stripe, PayPal o Nexi. Dati per la fattura subito dopo il pagamento.</p>
+          <p style="font-size:13px;color:#636366;text-align:center;margin:12px 0 0;">Pagamento sicuro con carta (Nexi) o PayPal. Dati per la fattura subito dopo il pagamento.</p>
 
           <sc-if value="{{ hasProduct }}" hint-placeholder-val="{{ false }}">
             <div class="vc-or"><span></span><em>oppure</em><span></span></div>
             <!-- PayPal limita i pulsanti a 750 px. -->
             <div id="paypal-checkout-slot" style="min-height:45px;"></div>
-            <button type="button" class="vc-btn2" disabled="{{ submitting }}" onClick="{{ payNexi }}" style="margin-top:14px;">{{ nexiLabel }}</button>
             <sc-if value="{{ canBonifico }}" hint-placeholder-val="{{ true }}">
               <button type="button" class="vc-btn2" disabled="{{ submitting }}" onClick="{{ payBonifico }}" style="margin-top:14px;">{{ bonificoLabel }}</button>
               <p style="font-size:13px;color:#636366;text-align:center;margin:8px 0 0;">Ti mostriamo IBAN e causale. La lavorazione inizia quando riceviamo l'accredito.</p>
@@ -830,14 +829,15 @@ class Component extends DCLogic {
       setSenderCap: (e) => this.setState({ sender: { ...this.state.sender, cap: e.target.value } }),
       errorMsg: s.errorMsg,
       submitting: s.submitting,
-      submitLabel: s.submitting ? 'Attendere…' : 'Procedi al pagamento',
+      submitLabel: s.submitting ? 'Attendere…' : 'Paga con carta (Nexi)',
       // Struttura per Eventi (215): solo carta o PayPal, le date si bloccano a pagamento ricevuto.
       canBonifico: n > 0 && !s.items.some(i => String(i.productId) === '215'),
       bonificoLabel: s.submitting ? 'Attendere…' : 'Paga con bonifico bancario',
       payBonifico: () => this.payBonifico(),
       nexiLabel: s.submitting ? 'Attendere…' : 'Paga con carta (Nexi)',
       payNexi: () => this.payNexi(),
-      handleSubmit: (e) => this.submit(e),
+      // Stripe tolto dal checkout: il pulsante principale paga con Nexi (submit() verso Stripe resta, non usato).
+      handleSubmit: (e) => { e.preventDefault(); this.payNexi(); },
       preventivoHref: 'preventivo.html?cart=1&zona=' + encodeURIComponent(s.shipZone || 'roma_centro') + '&sped=' + shippingFee.toFixed(2),
     };
   }
