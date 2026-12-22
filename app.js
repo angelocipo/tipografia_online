@@ -1700,8 +1700,8 @@ const PRODUCTS = [
         return 2*((0.37+stampaRate)*q*(w+20)*(h+20)/440/320 + 10) + q*holderRate*(1.25 - 0.25*Math.min(1, Math.max(0, (q-100)/100))) + q*lanyardRate + q*excelRate;
       },
       options:[
+      { key:'holder', label:'Porta Badge', choices:['Senza','Con'] },
       { key:'qty', label:'Quantità (35–1.000)', type:'slider', row:true, rowGroup:'top', unitSuffix:'pz', choices:['35','100','200','300','500','750','1000'] },
-      { key:'holder', label:'Porta Badge', row:true, rowGroup:'top', choices:['Senza','Con'] },
       { key:'larghezza', label:'Larghezza solo su misura', type:'slider', row:true, rowGroup:'top', step:0.1, choices:['5','8','12','16','21','26','32'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
       { key:'altezza', label:'Altezza solo su misura', type:'slider', row:true, rowGroup:'top', step:0.1, choices:['8','12','16','21','29','35','42'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
       { key:'formato', label:'Formato Biglietto', noDefaultActive:true, heroImages:{'8,5×5,5 cm Landscape':'img/Close-up-of-employee-ID-badge-copia700-bvlandscape-copia.webp','8,5×5,5 cm Portrait':'img/Close-up-of-employee-ID-badge-copia700-bvportrait-copia.webp','10×15 cm Portrait':'img/Close-up-of-employee-ID-badge-copia700-10x15-copia.webp','7,5×10 cm Portrait':'img/Close-up-of-employee-ID-badge-copia700-7-5x10-copia.webp'}, choices:['8,5×5,5 cm Landscape','8,5×5,5 cm Portrait','7,5×10 cm Portrait','10×15 cm Portrait','Su misura (senza porta badge)'], showIf: (sel) => (sel.holder ?? 'Senza') !== 'Senza' },
