@@ -1700,11 +1700,11 @@ const PRODUCTS = [
         return 2*((0.37+stampaRate)*q*(w+20)*(h+20)/440/320 + 10) + q*holderRate*(1.25 - 0.25*Math.min(1, Math.max(0, (q-100)/100))) + q*lanyardRate + q*excelRate;
       },
       options:[
-      { key:'qty', label:'Quantità (35–1.000)', type:'slider', unitSuffix:'pz', choices:['35','100','200','300','500','750','1000'] },
-      { key:'holder', label:'Porta Badge', choices:['Senza','Con'] },
+      { key:'qty', label:'Quantità (35–1.000)', type:'slider', row:true, rowGroup:'top', unitSuffix:'pz', choices:['35','100','200','300','500','750','1000'] },
+      { key:'holder', label:'Porta Badge', row:true, rowGroup:'top', choices:['Senza','Con'] },
+      { key:'larghezza', label:'Larghezza solo su misura', type:'slider', row:true, rowGroup:'top', step:0.1, choices:['5','8','12','16','21','26','32'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
+      { key:'altezza', label:'Altezza solo su misura', type:'slider', row:true, rowGroup:'top', step:0.1, choices:['8','12','16','21','29','35','42'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
       { key:'formato', label:'Formato Biglietto', noDefaultActive:true, heroImages:{'8,5×5,5 cm Landscape':'img/Close-up-of-employee-ID-badge-copia700-bvlandscape-copia.webp','8,5×5,5 cm Portrait':'img/Close-up-of-employee-ID-badge-copia700-bvportrait-copia.webp','10×15 cm Portrait':'img/Close-up-of-employee-ID-badge-copia700-10x15-copia.webp','7,5×10 cm Portrait':'img/Close-up-of-employee-ID-badge-copia700-7-5x10-copia.webp'}, choices:['8,5×5,5 cm Landscape','8,5×5,5 cm Portrait','7,5×10 cm Portrait','10×15 cm Portrait','Su misura (senza porta badge)'], showIf: (sel) => (sel.holder ?? 'Senza') !== 'Senza' },
-      { key:'larghezza', label:'Larghezza solo su misura', type:'slider', step:0.1, choices:['5','8','12','16','21','26','32'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
-      { key:'altezza', label:'Altezza solo su misura', type:'slider', step:0.1, choices:['8','12','16','21','29','35','42'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
       { key:'stampa', label:'Stampa su 1 lato o 2', choices:['1 lato a colori','2 lati a colori','1 lato bianco nero','2 lati bianco nero','1 lato a colori + 1 lato bianco nero'] },
       { key:'carta', label:'Grammatura carta', choices:['gr. 300'], showIf: (sel) => (sel.holder ?? 'Senza') !== 'Senza' },
       { key:'carta', label:'Grammatura carta (solo su misura)', choices:['gr. 300','gr. 80','gr. 100','gr. 200','gr. 350','gr. 400'], showIf: (sel) => (sel.holder ?? 'Senza') === 'Senza' },
@@ -4077,8 +4077,8 @@ ${p.pricing.noPrint ? '' : `      <div style="font-size:11.5px; color:oklch(0.55
               <input type="text" inputmode="${step < 1 ? 'decimal' : 'numeric'}" min="${min}" max="${max}" step="${step}" data-quote-step="${step}" value="${esc(String(shown))}" id="quote_${esc(opt.key)}" data-quote-num="${esc(opt.key)}" data-quote-min="${min}" data-quote-max="${max}" style="width:100%; padding:10px 8px; border-radius:8px; border:1.5px solid oklch(0.88 0.005 90); font-size:15px; font-family:inherit;">
             </div>`;
           }
-          return `<div>
-            <div style="font-size:12.5px; color:oklch(0.5 0.01 90); margin-bottom:8px;">${esc(opt.label)}</div>
+          return `<div style="${opt.row ? 'flex:0 0 auto; display:flex; flex-direction:column;' : ''}">
+            <div style="font-size:12.5px; color:oklch(0.5 0.01 90); margin-bottom:8px;${opt.row ? ' flex:1 1 auto;' : ''}">${esc(opt.label)}</div>
             ${opt.images ? `
             <div class="p-sw3">
               ${choices.map(c => `
@@ -4087,7 +4087,7 @@ ${p.pricing.noPrint ? '' : `      <div style="font-size:11.5px; color:oklch(0.55
                   <div style="font-size:11px; padding:0 4px 6px; font-weight:600;">${esc(c)}</div>
                 </div>`).join('')}
             </div>` : `
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; gap:${opt.row ? '6px' : '8px'}; flex-wrap:wrap;${opt.row ? ' flex-direction:column;' : ''}">
               ${choices.map(c => `<button class="pill ${c===activeVal?'active':''}" data-quote-key="${esc(opt.key)}" data-quote-val="${esc(c)}">${esc(c)}${opt.choicesByUnit ? ' ' + esc(suffix) : ''}</button>`).join('')}
             </div>`}
           </div>`;
@@ -4096,7 +4096,8 @@ ${p.pricing.noPrint ? '' : `      <div style="font-size:11.5px; color:oklch(0.55
         // `rowGroup`, restano nella stessa riga, altrimenti si spezzano su righe distinte.
         const opts = p.pricing.options.filter(opt => !opt.showIf || opt.showIf(sel));
         const out = []; let group = null; let groupKey = null;
-        const flush = () => { if (group) { out.push(`<div style="display:flex; gap:8px; align-items:stretch;">${group.join('')}</div>`); group = null; groupKey = null; } };
+        // class q-row: su schermi stretti la riga va a capo, 2 opzioni per riga (CSS in index.html).
+        const flush = () => { if (group) { out.push(`<div class="q-row" style="display:flex; gap:8px; align-items:stretch;">${group.join('')}</div>`); group = null; groupKey = null; } };
         rendered.forEach((html, i) => {
           const opt = opts[i];
           if (opt.row) {
@@ -4109,7 +4110,8 @@ ${p.pricing.noPrint ? '' : `      <div style="font-size:11.5px; color:oklch(0.55
           out.push(html);
         });
         flush();
-        return out.join('');
+        // Su schermi stretti le opzioni affiancate vanno a capo: 2 per riga.
+        return (group === null && out.some(h => h.startsWith('<div class="q-row"')) ? '<style>@media (max-width:640px){.q-row{flex-wrap:wrap}.q-row>div{flex:1 1 calc(50% - 4px) !important;min-width:0}}</style>' : '') + out.join('');
         })()}
       </div>
       ${p.id === '215' ? eventCalendarHtml(p, sel) : ''}
